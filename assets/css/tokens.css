@@ -1,0 +1,108 @@
+/* ==========================================================================
+   Design token Playtopia.
+   Semua warna, jarak, dan tipografi didefinisikan di sini supaya seluruh
+   game ikut berubah ketika token diubah — tidak ada warna hardcode di game.
+   ========================================================================== */
+
+:root {
+  /* ---- Palet aksen (dipakai per game lewat --accent) ---- */
+  --c-cyan: #6ee7ff;
+  --c-pink: #ff6ea9;
+  --c-amber: #ffd166;
+  --c-green: #7ee787;
+  --c-violet: #b794f6;
+  --c-orange: #ff9f68;
+  --c-lime: #c7f464;
+  --c-red: #ff6b6b;
+  --c-blue: #74a9ff;
+  --c-teal: #5eead4;
+
+  /* ---- Jarak (skala 4px) ---- */
+  --sp-1: 0.25rem;
+  --sp-2: 0.5rem;
+  --sp-3: 0.75rem;
+  --sp-4: 1rem;
+  --sp-5: 1.5rem;
+  --sp-6: 2rem;
+  --sp-7: 3rem;
+
+  /* ---- Radius ---- */
+  --r-sm: 8px;
+  --r-md: 12px;
+  --r-lg: 18px;
+  --r-xl: 26px;
+  --r-full: 999px;
+
+  /* ---- Tipografi ---- */
+  --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-mono: ui-monospace, 'SF Mono', 'Cascadia Mono', Menlo, Consolas, monospace;
+
+  --fs-xs: 0.75rem;
+  --fs-sm: 0.875rem;
+  --fs-md: 1rem;
+  --fs-lg: 1.25rem;
+  --fs-xl: 1.75rem;
+  --fs-2xl: 2.5rem;
+  --fs-3xl: 3.25rem;
+
+  /* ---- Lain-lain ---- */
+  --topbar-h: 60px;
+  --ease: cubic-bezier(0.22, 0.61, 0.36, 1);
+  --t-fast: 120ms;
+  --t-base: 220ms;
+  --accent: var(--c-cyan);
+}
+
+/* ---- Tema gelap (bawaan) ---- */
+:root,
+[data-theme='dark'] {
+  --bg: #0b0d14;
+  --bg-deep: #070910;
+  --surface: #141825;
+  --surface-2: #1c2132;
+  --surface-3: #262c42;
+  --border: #2a3147;
+  --border-strong: #3a4360;
+
+  --text: #e8ebf5;
+  --text-dim: #a2abc4;
+  --text-faint: #6b7693;
+
+  --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.4);
+  --shadow-md: 0 8px 24px -8px rgb(0 0 0 / 0.65);
+  --shadow-lg: 0 24px 60px -16px rgb(0 0 0 / 0.75);
+  --glow: 0 0 0 1px color-mix(in oklab, var(--accent) 45%, transparent),
+    0 8px 36px -10px color-mix(in oklab, var(--accent) 55%, transparent);
+}
+
+/* ---- Tema terang ---- */
+[data-theme='light'] {
+  --bg: #f4f6fb;
+  --bg-deep: #e8ecf6;
+  --surface: #ffffff;
+  --surface-2: #f1f4fa;
+  --surface-3: #e4e9f4;
+  --border: #d7ddeb;
+  --border-strong: #b9c2d6;
+
+  --text: #16192b;
+  --text-dim: #4e566f;
+  --text-faint: #7d87a1;
+
+  --c-cyan: #0891b2;
+  --c-pink: #db2777;
+  --c-amber: #b45309;
+  --c-green: #15803d;
+  --c-violet: #7c3aed;
+  --c-orange: #c2410c;
+  --c-lime: #4d7c0f;
+  --c-red: #dc2626;
+  --c-blue: #2563eb;
+  --c-teal: #0d9488;
+
+  --shadow-sm: 0 1px 2px rgb(16 24 40 / 0.06);
+  --shadow-md: 0 8px 24px -10px rgb(16 24 40 / 0.18);
+  --shadow-lg: 0 24px 60px -20px rgb(16 24 40 / 0.22);
+  --glow: 0 0 0 1px color-mix(in oklab, var(--accent) 40%, transparent),
+    0 10px 30px -12px color-mix(in oklab, var(--accent) 45%, transparent);
+}

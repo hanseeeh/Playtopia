@@ -1,0 +1,57 @@
+.tf-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--sp-2);
+  width: min(100%, 400px);
+  aspect-ratio: 1;
+  padding: var(--sp-2);
+  background: var(--surface-3);
+  border-radius: var(--r-md);
+}
+
+.tf-cell {
+  display: grid;
+  place-items: center;
+  background: color-mix(in oklab, var(--surface) 55%, transparent);
+  border-radius: var(--r-sm);
+}
+
+@keyframes tf-pop {
+  from { transform: scale(0.6); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+.tf-tile {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  font-family: var(--font-mono);
+  font-size: clamp(1rem, 5.5vw, 1.75rem);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--bg-deep);
+  background: var(--c-amber);
+  border-radius: var(--r-sm);
+  animation: tf-pop 140ms var(--ease);
+}
+
+/* Gradasi warna: angka kecil pucat, angka besar makin panas. */
+.tf-v2 { background: #eee4da; }
+.tf-v4 { background: #ede0c8; }
+.tf-v8 { background: #f2b179; }
+.tf-v16 { background: #f59563; }
+.tf-v32 { background: #f67c5f; }
+.tf-v64 { background: #f65e3b; color: #fff; }
+.tf-v128 { background: #edcf72; font-size: clamp(0.9rem, 4.8vw, 1.5rem); }
+.tf-v256 { background: #edcc61; font-size: clamp(0.9rem, 4.8vw, 1.5rem); }
+.tf-v512 { background: #edc850; font-size: clamp(0.9rem, 4.8vw, 1.5rem); }
+.tf-v1024 { background: #edc53f; font-size: clamp(0.75rem, 4vw, 1.25rem); }
+.tf-v2048 { background: #edc22e; font-size: clamp(0.75rem, 4vw, 1.25rem); box-shadow: 0 0 22px -4px #edc22e; }
+.tf-vmax { background: #3c3a32; color: #f9f6f2; font-size: clamp(0.7rem, 3.6vw, 1.1rem); }
+
+.tf-status {
+  min-height: 1.5em;
+  font-size: var(--fs-sm);
+  color: var(--text-dim);
+}
