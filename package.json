@@ -2,18 +2,30 @@
   "name": "playtopia",
   "version": "0.1.0",
   "private": true,
-  "description": "Koleksi game klasik sederhana yang berjalan sepenuhnya di browser, tanpa backend.",
-  "type": "module",
   "scripts": {
-    "dev": "npx --yes serve . -l 5173",
-    "start": "npx --yes serve . -l 5173",
-    "roadmap": "node scripts/build-roadmap.mjs"
+    "dev": "next dev",
+    "build": "next build && node scripts/postbuild.mjs",
+    "preview": "npx --yes serve out -l 4173",
+    "lint": "eslint",
+    "typecheck": "tsc --noEmit",
+    "roadmap": "node --experimental-strip-types --no-warnings scripts/build-roadmap.mts",
+    "test": "node --experimental-strip-types --no-warnings tests/logic.test.mts && node --experimental-strip-types --no-warnings tests/snake.test.mts"
   },
-  "keywords": [
-    "games",
-    "canvas",
-    "vanilla-js",
-    "no-backend"
-  ],
+  "dependencies": {
+    "next": "16.5.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@tailwindcss/turbopack": "4.3.3",
+    "@types/node": "^20",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "eslint": "^10",
+    "eslint-config-next": "16.5.1",
+    "tailwindcss": "4.3.3",
+    "typescript": "^5"
+  },
+  "description": "Koleksi game klasik sederhana yang berjalan sepenuhnya di browser, tanpa backend.",
   "license": "MIT"
 }

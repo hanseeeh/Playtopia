@@ -1,86 +1,88 @@
 # Roadmap Playtopia
 
-> Dibuat otomatis dari `games/registry.js` lewat `npm run roadmap`. Jangan diedit langsung — ubah registry-nya, lalu jalankan ulang perintah itu.
+> Berkas ini dibuat otomatis oleh `npm run roadmap`.
+> Jangan diedit manual — ubah `src/games/registry.ts`, lalu jalankan ulang.
 
-**5 dari 39 game sudah bisa dimainkan.**
+**5 dari 39 game sudah bisa dimainkan** (13%).
 
-Daftar ini urut dari yang paling mudah dibuat sampai yang paling sulit. Urutan itu bukan sekadar label: mengerjakannya dari atas ke bawah membuat kode di `shared/` tumbuh secara alami, sehingga game-game sulit di bawah jadi jauh lebih cepat dikerjakan.
+Urutannya dari yang paling gampang dibuat ke yang paling susah. Kalau mau
+menambah game, ambil yang paling atas yang masih kosong — tiap tingkat
+membangun keterampilan yang dipakai tingkat berikutnya.
 
-## Tingkat 1 — Sangat mudah
+## Sangat mudah — 3/8 selesai
 
-_Logikanya ringan, cocok jadi langkah pertama._
+_Logikanya ringan, cocok jadi langkah pertama_
 
-| | Game | Deskripsi | Kategori |
-| :-: | --- | --- | --- |
-| ✅ | **Tic Tac Toe** | Tiga berturut menang. Lawan AI yang tak bisa dikalahkan. | papan, strategi, 2 pemain, ai |
-| ✅ | **Lights Out** | Matikan semua lampu. Satu klik memengaruhi tetangganya. | puzzle, logika, grid |
-| ✅ | **Memory Match** | Temukan semua pasangan kartu dengan langkah seminimal mungkin. | kartu, ingatan, puzzle |
-| ☐ | Reaction Time | Secepat apa jarimu? Klik begitu warnanya berubah. | refleks, tes, cepat |
-| ☐ | Whack-a-Mole | Pukul yang muncul, jangan yang salah. | refleks, arcade, cepat |
-| ☐ | Simon Says | Ikuti urutan warna yang makin panjang. | ingatan, urutan, musik |
-| ☐ | Hangman | Tebak katanya sebelum kesempatanmu habis. | kata, tebak, bahasa |
-| ☐ | Typing Test | Ukur kecepatan dan akurasi mengetikmu. | kata, tes, cepat |
+| Status | Game | Keterangan |
+| :---: | --- | --- |
+| ✅ | **Tic Tac Toe** | Tiga berturut menang. Lawan AI yang tak bisa dikalahkan. |
+| ✅ | **Lights Out** | Matikan semua lampu. Satu klik memengaruhi tetangganya. |
+| ✅ | **Memory Match** | Temukan semua pasangan kartu dengan langkah seminimal mungkin. |
+| ⬜ | **Reaction Time** | Secepat apa jarimu? Klik begitu warnanya berubah. |
+| ⬜ | **Whack-a-Mole** | Pukul yang muncul, jangan yang salah. |
+| ⬜ | **Simon Says** | Ikuti urutan warna yang makin panjang. |
+| ⬜ | **Hangman** | Tebak katanya sebelum kesempatanmu habis. |
+| ⬜ | **Typing Test** | Ukur kecepatan dan akurasi mengetikmu. |
 
-## Tingkat 2 — Mudah
+## Mudah — 2/11 selesai
 
-_Perlu game loop dan tabrakan sederhana._
+_Perlu game loop dan tabrakan sederhana_
 
-| | Game | Deskripsi | Kategori |
-| :-: | --- | --- | --- |
-| ✅ | **Snake** | Makan, panjang, jangan menabrak dirimu sendiri. | arcade, grid, klasik |
-| ✅ | **2048** | Geser dan gabungkan angka sampai mencapai 2048. | puzzle, angka, grid |
-| ☐ | Pong | Duel pantul bola paling klasik sepanjang masa. | arcade, klasik, 2 pemain |
-| ☐ | Block Breaker | Hancurkan semua balok dengan satu bola dan satu papan. | arcade, klasik, bola |
-| ☐ | Connect Four | Jatuhkan koin, susun empat berturut. | papan, strategi, 2 pemain, ai |
-| ☐ | Sliding Puzzle | Susun ulang 15 kotak yang teracak. | puzzle, grid, logika |
-| ☐ | Flappy Wing | Satu tombol, celah sempit, kesabaran tak terbatas. | arcade, satu tombol, endless |
-| ☐ | Endless Runner | Lompati rintangan yang datang makin cepat. | arcade, endless, satu tombol |
-| ☐ | Tower Stack | Tumpuk balok setinggi mungkin tanpa melenceng. | arcade, timing, endless |
-| ☐ | Word Guess | Lima huruf, enam percobaan, satu jawaban. | kata, puzzle, harian |
-| ☐ | Minesweeper | Baca angkanya, tandai ranjaunya, jangan salah klik. | puzzle, logika, grid, klasik |
+| Status | Game | Keterangan |
+| :---: | --- | --- |
+| ✅ | **Snake** | Makan, panjang, jangan menabrak dirimu sendiri. |
+| ✅ | **2048** | Geser dan gabungkan angka sampai mencapai 2048. |
+| ⬜ | **Pong** | Duel pantul bola paling klasik sepanjang masa. |
+| ⬜ | **Block Breaker** | Hancurkan semua balok dengan satu bola dan satu papan. |
+| ⬜ | **Connect Four** | Jatuhkan koin, susun empat berturut. |
+| ⬜ | **Sliding Puzzle** | Susun ulang 15 kotak yang teracak. |
+| ⬜ | **Flappy Wing** | Satu tombol, celah sempit, kesabaran tak terbatas. |
+| ⬜ | **Endless Runner** | Lompati rintangan yang datang makin cepat. |
+| ⬜ | **Tower Stack** | Tumpuk balok setinggi mungkin tanpa melenceng. |
+| ⬜ | **Word Guess** | Lima huruf, enam percobaan, satu jawaban. |
+| ⬜ | **Minesweeper** | Baca angkanya, tandai ranjaunya, jangan salah klik. |
 
-## Tingkat 3 — Menengah
+## Menengah — 0/11 selesai
 
-_State lebih banyak, atau butuh AI/generator._
+_State lebih banyak, atau butuh AI/generator_
 
-| | Game | Deskripsi | Kategori |
-| :-: | --- | --- | --- |
-| ☐ | Tetris | Balok jatuh, baris penuh hilang, kecepatan naik. | arcade, puzzle, klasik, grid |
-| ☐ | Space Shooter | Gelombang musuh, power-up, dan satu kapal. | arcade, tembak, klasik |
-| ☐ | Asteroids | Inersia, rotasi, dan batu yang terus membelah. | arcade, fisika, klasik |
-| ☐ | Sky Hopper | Memantul naik tanpa henti, jangan sampai jatuh. | arcade, endless, platform |
-| ☐ | Bubble Shooter | Tembak, kelompokkan tiga warna, bersihkan papan. | puzzle, arcade, tembak |
-| ☐ | Sokoban | Dorong peti ke tempatnya. Satu langkah salah, ulang. | puzzle, logika, level |
-| ☐ | Reversi | Kepung bidak lawan dan balik warnanya. | papan, strategi, ai, 2 pemain |
-| ☐ | Blackjack | Sedekat mungkin ke 21 tanpa melewatinya. | kartu, strategi, ai |
-| ☐ | Checkers | Lompati bidak lawan sampai habis. | papan, strategi, ai, 2 pemain |
-| ☐ | Nonogram | Angka di pinggir menyimpan gambar tersembunyi. | puzzle, logika, grid |
-| ☐ | Sudoku | Sembilan baris, sembilan kolom, satu solusi. | puzzle, logika, angka, grid |
+| Status | Game | Keterangan |
+| :---: | --- | --- |
+| ⬜ | **Tetris** | Balok jatuh, baris penuh hilang, kecepatan naik. |
+| ⬜ | **Space Shooter** | Gelombang musuh, power-up, dan satu kapal. |
+| ⬜ | **Asteroids** | Inersia, rotasi, dan batu yang terus membelah. |
+| ⬜ | **Sky Hopper** | Memantul naik tanpa henti, jangan sampai jatuh. |
+| ⬜ | **Bubble Shooter** | Tembak, kelompokkan tiga warna, bersihkan papan. |
+| ⬜ | **Sokoban** | Dorong peti ke tempatnya. Satu langkah salah, ulang. |
+| ⬜ | **Reversi** | Kepung bidak lawan dan balik warnanya. |
+| ⬜ | **Blackjack** | Sedekat mungkin ke 21 tanpa melewatinya. |
+| ⬜ | **Checkers** | Lompati bidak lawan sampai habis. |
+| ⬜ | **Nonogram** | Angka di pinggir menyimpan gambar tersembunyi. |
+| ⬜ | **Sudoku** | Sembilan baris, sembilan kolom, satu solusi. |
 
-## Tingkat 4 — Menengah–sulit
+## Menengah-sulit — 0/6 selesai
 
-_Aturan berlapis, drag & drop, atau AI berperilaku._
+_Aturan berlapis, drag & drop, atau AI berperilaku_
 
-| | Game | Deskripsi | Kategori |
-| :-: | --- | --- | --- |
-| ☐ | Maze Muncher | Habiskan titik di labirin sambil dikejar empat hantu. | arcade, labirin, klasik, ai |
-| ☐ | Solitaire | Klondike klasik, lengkap dengan undo dan drag & drop. | kartu, puzzle, klasik |
-| ☐ | FreeCell | Hampir semua papan bisa diselesaikan. Hampir. | kartu, puzzle, logika |
-| ☐ | Mahjong Solitaire | Cocokkan pasangan ubin yang tidak terhalang. | puzzle, ubin, pasangan |
-| ☐ | Mini Platformer | Lari, lompat, dan selesaikan tiap level. | platform, fisika, level |
-| ☐ | Tower Defense | Pasang menara, tahan gelombang, kelola uangmu. | strategi, pathfinding, gelombang |
+| Status | Game | Keterangan |
+| :---: | --- | --- |
+| ⬜ | **Maze Muncher** | Habiskan titik di labirin sambil dikejar empat hantu. |
+| ⬜ | **Solitaire** | Klondike klasik, lengkap dengan undo dan drag & drop. |
+| ⬜ | **FreeCell** | Hampir semua papan bisa diselesaikan. Hampir. |
+| ⬜ | **Mahjong Solitaire** | Cocokkan pasangan ubin yang tidak terhalang. |
+| ⬜ | **Mini Platformer** | Lari, lompat, dan selesaikan tiap level. |
+| ⬜ | **Tower Defense** | Pasang menara, tahan gelombang, kelola uangmu. |
 
-## Tingkat 5 — Sulit
+## Sulit — 0/3 selesai
 
-_Fisika akurat atau engine pencarian langkah._
+_Fisika akurat atau engine pencarian langkah_
 
-| | Game | Deskripsi | Kategori |
-| :-: | --- | --- | --- |
-| ☐ | Bomb Blaster | Pasang bom, hancurkan dinding, jangan kena ledakanmu. | arcade, labirin, ai |
-| ☐ | Billiards | Fisika tumbukan bola dan sudut yang presisi. | fisika, olahraga, presisi |
-| ☐ | Chess | Papan lengkap dengan engine minimax dan evaluasi posisi. | papan, strategi, ai, 2 pemain |
+| Status | Game | Keterangan |
+| :---: | --- | --- |
+| ⬜ | **Bomb Blaster** | Pasang bom, hancurkan dinding, jangan kena ledakanmu. |
+| ⬜ | **Billiards** | Fisika tumbukan bola dan sudut yang presisi. |
+| ⬜ | **Chess** | Papan lengkap dengan engine minimax dan evaluasi posisi. |
 
-## Menambah game ke daftar ini
+---
 
-Tambahkan entri baru di `games/registry.js`, lalu jalankan `npm run roadmap`.
-Panduan lengkap membuat gamenya: [docs/ADDING-A-GAME.md](docs/ADDING-A-GAME.md).
+Cara menambah game: lihat [docs/ADDING-A-GAME.md](docs/ADDING-A-GAME.md).
