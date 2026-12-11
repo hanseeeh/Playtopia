@@ -226,12 +226,12 @@ export function mount(root, api) {
     const W = COLS * CELL;
     const H = ROWS * CELL;
 
-    ctx.fillStyle = color('--bg-deep', '#070910');
+    ctx.fillStyle = color('--surface-2', '#f3f4f7');
     ctx.fillRect(0, 0, W, H);
 
     // Kisi tipis sebagai latar
-    ctx.strokeStyle = color('--border', '#2a3147');
-    ctx.globalAlpha = 0.35;
+    ctx.strokeStyle = color('--border-strong', '#d2d6df');
+    ctx.globalAlpha = 0.6;
     ctx.lineWidth = 1;
     ctx.beginPath();
     for (let x = 1; x < COLS; x++) {
@@ -274,7 +274,7 @@ export function mount(root, api) {
     // Mata di kepala, mengikuti arah gerak
     const h = snake[0];
     const d = DIRS[lastDir];
-    ctx.fillStyle = color('--bg-deep', '#070910');
+    ctx.fillStyle = color('--surface-2', '#f3f4f7');
     const cx = h.x * CELL + CELL / 2;
     const cy = h.y * CELL + CELL / 2;
     const off = CELL * 0.17;

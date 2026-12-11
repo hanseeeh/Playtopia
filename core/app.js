@@ -71,7 +71,6 @@ function unmountCurrent() {
   current = null;
 
   dom.hud.replaceChildren();
-  document.documentElement.style.removeProperty('--accent');
 }
 
 function setChrome({ inGame, title = '', pausable = false }) {
@@ -154,10 +153,11 @@ async function mountGame(id) {
     return;
   }
 
-  // Warna aksen game dipakai seluruh shell selama game itu dibuka.
-  document.documentElement.style.setProperty('--accent', `var(${entry.accent})`);
-
+  // Warna khas game hanya berlaku DI DALAM panggung. Topbar dan hub tetap
+  // memakai satu warna aksen milik situs, supaya antarmuka tidak ikut
+  // berganti warna tiap kali pemain membuka game yang berbeda.
   const stage = el('div', { class: 'stage' });
+  stage.style.setProperty('--accent', `var(${entry.accent})`);
   dom.screen.replaceChildren(stage);
 
   const api = createGameApi({
@@ -295,6 +295,6 @@ window.__playtopia = {
   togglePause,
 };
 
-applyTheme(prefs.get('theme', 'dark'));
+applyTheme(prefs.get('theme', 'light'));
 applySoundButton();
 router.start();

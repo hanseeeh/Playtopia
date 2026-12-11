@@ -102,4 +102,26 @@ Kalau suatu saat papan peringkat global dibutuhkan, yang perlu diubah hanya impl
 
 ## Lisensi
 
-[MIT](LICENSE) © Hans Thobie Sachio
+[MIT](LICENSE) © 2025-2026 Hans Thobie Sachio
+
+Lisensi MIT sengaja dipilih supaya proyek ini bebas dipakai siapa pun, tetapi
+kepemilikannya tetap jelas.
+
+**Boleh dilakukan siapa saja, tanpa minta izin:**
+
+- memakai, menyalin, dan memodifikasi kode ini
+- memakainya untuk proyek pribadi maupun komersial
+- menerbitkan ulang, menggabungkan ke proyek lain, bahkan menjualnya
+
+**Satu syarat yang wajib dipenuhi:**
+
+- berkas `LICENSE` beserta baris hak cipta atas nama Hans Thobie Sachio harus
+  ikut disertakan pada salinan atau bagian penting mana pun dari kode ini
+
+Artinya hak cipta tidak berpindah. Siapa pun boleh membangun di atas Playtopia,
+tetapi tidak boleh mengklaim dirinya sebagai pembuat aslinya.
+
+Perlu dicatat: lisensi ini berlaku untuk **kode** di repositori ini. Nama dan
+karakter game yang ditiru mekaniknya tetap milik pemegang mereknya
+masing-masing, jadi gunakan nama sendiri untuk game yang terinspirasi karya
+berlisensi.

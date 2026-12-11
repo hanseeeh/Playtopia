@@ -1,21 +1,32 @@
 /* ==========================================================================
    Design token Playtopia.
-   Semua warna, jarak, dan tipografi didefinisikan di sini supaya seluruh
-   game ikut berubah ketika token diubah — tidak ada warna hardcode di game.
+
+   Prinsip tampilan: tenang dan netral.
+   - Satu warna aksen untuk seluruh antarmuka (biru). Tidak ada antarmuka
+     berwarna-warni.
+   - Warna khas tiap game hanya hidup di DALAM panggung permainan, tidak
+     merembet ke hub, topbar, atau tombol.
+   - Permukaan polos. Tidak ada gradien pada teks maupun latar halaman.
    ========================================================================== */
 
 :root {
-  /* ---- Palet aksen (dipakai per game lewat --accent) ---- */
-  --c-cyan: #6ee7ff;
-  --c-pink: #ff6ea9;
-  --c-amber: #ffd166;
-  --c-green: #7ee787;
-  --c-violet: #b794f6;
-  --c-orange: #ff9f68;
-  --c-lime: #c7f464;
-  --c-red: #ff6b6b;
-  --c-blue: #74a9ff;
-  --c-teal: #5eead4;
+  /* ---- Aksen tunggal ---- */
+  --accent: #2f6bff;
+  --accent-hover: #2159e0;
+  --accent-soft: #eaf0ff;
+  --accent-text: #ffffff;
+
+  /* ---- Warna khas game (hanya untuk thumbnail & isi panggung) ---- */
+  --c-cyan: #19b6d9;
+  --c-pink: #e85a94;
+  --c-amber: #e8a33d;
+  --c-green: #37b26c;
+  --c-violet: #8b6ae0;
+  --c-orange: #e8783d;
+  --c-lime: #8ab833;
+  --c-red: #e05656;
+  --c-blue: #3d7ae0;
+  --c-teal: #22a699;
 
   /* ---- Jarak (skala 4px) ---- */
   --sp-1: 0.25rem;
@@ -29,8 +40,8 @@
   /* ---- Radius ---- */
   --r-sm: 8px;
   --r-md: 12px;
-  --r-lg: 18px;
-  --r-xl: 26px;
+  --r-lg: 16px;
+  --r-xl: 22px;
   --r-full: 999px;
 
   /* ---- Tipografi ---- */
@@ -40,69 +51,57 @@
   --fs-xs: 0.75rem;
   --fs-sm: 0.875rem;
   --fs-md: 1rem;
-  --fs-lg: 1.25rem;
-  --fs-xl: 1.75rem;
-  --fs-2xl: 2.5rem;
-  --fs-3xl: 3.25rem;
+  --fs-lg: 1.125rem;
+  --fs-xl: 1.5rem;
+  --fs-2xl: 2rem;
 
   /* ---- Lain-lain ---- */
-  --topbar-h: 60px;
+  --topbar-h: 62px;
   --ease: cubic-bezier(0.22, 0.61, 0.36, 1);
   --t-fast: 120ms;
-  --t-base: 220ms;
-  --accent: var(--c-cyan);
+  --t-base: 200ms;
 }
 
-/* ---- Tema gelap (bawaan) ---- */
+/* ---- Tema terang (bawaan) ---- */
 :root,
-[data-theme='dark'] {
-  --bg: #0b0d14;
-  --bg-deep: #070910;
-  --surface: #141825;
-  --surface-2: #1c2132;
-  --surface-3: #262c42;
-  --border: #2a3147;
-  --border-strong: #3a4360;
+[data-theme='light'] {
+  --bg: #f5f6f8;
+  --bg-deep: #eceef2;
+  --surface: #ffffff;
+  --surface-2: #f3f4f7;
+  --surface-3: #e9ebf0;
+  --border: #e4e6ec;
+  --border-strong: #d2d6df;
 
-  --text: #e8ebf5;
-  --text-dim: #a2abc4;
-  --text-faint: #6b7693;
+  --text: #141922;
+  --text-dim: #5d6673;
+  --text-faint: #939baa;
 
-  --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.4);
-  --shadow-md: 0 8px 24px -8px rgb(0 0 0 / 0.65);
-  --shadow-lg: 0 24px 60px -16px rgb(0 0 0 / 0.75);
-  --glow: 0 0 0 1px color-mix(in oklab, var(--accent) 45%, transparent),
-    0 8px 36px -10px color-mix(in oklab, var(--accent) 55%, transparent);
+  --shadow-sm: 0 1px 2px rgb(20 25 34 / 0.05);
+  --shadow-md: 0 4px 16px -6px rgb(20 25 34 / 0.12);
+  --shadow-lg: 0 18px 48px -18px rgb(20 25 34 / 0.18);
 }
 
-/* ---- Tema terang ---- */
-[data-theme='light'] {
-  --bg: #f4f6fb;
-  --bg-deep: #e8ecf6;
-  --surface: #ffffff;
-  --surface-2: #f1f4fa;
-  --surface-3: #e4e9f4;
-  --border: #d7ddeb;
-  --border-strong: #b9c2d6;
+/* ---- Tema gelap: abu netral, bukan biru-ungu ---- */
+[data-theme='dark'] {
+  --accent: #5b8cff;
+  --accent-hover: #74a0ff;
+  --accent-soft: #1d2638;
+  --accent-text: #0d1016;
 
-  --text: #16192b;
-  --text-dim: #4e566f;
-  --text-faint: #7d87a1;
+  --bg: #11141a;
+  --bg-deep: #0c0e13;
+  --surface: #181c24;
+  --surface-2: #1f242e;
+  --surface-3: #272d39;
+  --border: #272c37;
+  --border-strong: #39404e;
 
-  --c-cyan: #0891b2;
-  --c-pink: #db2777;
-  --c-amber: #b45309;
-  --c-green: #15803d;
-  --c-violet: #7c3aed;
-  --c-orange: #c2410c;
-  --c-lime: #4d7c0f;
-  --c-red: #dc2626;
-  --c-blue: #2563eb;
-  --c-teal: #0d9488;
+  --text: #e7eaf0;
+  --text-dim: #9aa3b2;
+  --text-faint: #6a7383;
 
-  --shadow-sm: 0 1px 2px rgb(16 24 40 / 0.06);
-  --shadow-md: 0 8px 24px -10px rgb(16 24 40 / 0.18);
-  --shadow-lg: 0 24px 60px -20px rgb(16 24 40 / 0.22);
-  --glow: 0 0 0 1px color-mix(in oklab, var(--accent) 40%, transparent),
-    0 10px 30px -12px color-mix(in oklab, var(--accent) 45%, transparent);
+  --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.3);
+  --shadow-md: 0 4px 18px -8px rgb(0 0 0 / 0.5);
+  --shadow-lg: 0 20px 50px -20px rgb(0 0 0 / 0.6);
 }

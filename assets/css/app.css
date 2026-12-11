@@ -15,12 +15,11 @@
 
 html {
   -webkit-text-size-adjust: 100%;
-  color-scheme: dark;
+  color-scheme: light;
 }
 
-[data-theme='light'] html,
-html:has([data-theme='light']) {
-  color-scheme: light;
+html[data-theme='dark'] {
+  color-scheme: dark;
 }
 
 body {
@@ -31,10 +30,6 @@ body {
   line-height: 1.5;
   color: var(--text);
   background: var(--bg);
-  background-image:
-    radial-gradient(1200px 600px at 15% -10%, color-mix(in oklab, var(--c-violet) 14%, transparent), transparent 70%),
-    radial-gradient(900px 500px at 85% 0%, color-mix(in oklab, var(--c-cyan) 12%, transparent), transparent 70%);
-  background-attachment: fixed;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -113,9 +108,8 @@ a {
   align-items: center;
   gap: var(--sp-3);
   height: var(--topbar-h);
-  padding: 0 var(--sp-4);
-  background: color-mix(in oklab, var(--bg) 82%, transparent);
-  backdrop-filter: blur(14px);
+  padding: 0 var(--sp-5);
+  background: var(--surface);
   border-bottom: 1px solid var(--border);
 }
 
@@ -143,11 +137,10 @@ a {
 }
 
 .brand-mark {
-  width: 22px;
-  height: 22px;
+  width: 24px;
+  height: 24px;
   border-radius: 7px;
-  background: linear-gradient(135deg, var(--c-cyan), var(--c-violet) 55%, var(--c-pink));
-  box-shadow: 0 0 18px -4px var(--c-violet);
+  background: var(--accent);
 }
 
 .game-title {
@@ -332,23 +325,19 @@ a {
 /* ---------- Hub / menu game ---------- */
 .hero {
   padding: var(--sp-6) 0 var(--sp-5);
-  text-align: center;
 }
 
 .hero h2 {
-  font-size: clamp(var(--fs-xl), 6vw, var(--fs-3xl));
-  font-weight: 800;
-  letter-spacing: -0.035em;
-  line-height: 1.05;
-  background: linear-gradient(135deg, var(--text), var(--c-cyan) 55%, var(--c-violet));
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+  font-size: clamp(1.5rem, 3.5vw, var(--fs-2xl));
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+  color: var(--text);
 }
 
 .hero p {
-  max-width: 54ch;
-  margin: var(--sp-4) auto 0;
+  max-width: 56ch;
+  margin-top: var(--sp-2);
   color: var(--text-dim);
 }
 
@@ -357,11 +346,11 @@ a {
   flex-wrap: wrap;
   gap: var(--sp-2);
   align-items: center;
-  margin-bottom: var(--sp-5);
+  margin-bottom: var(--sp-4);
 }
 
 .search-wrap {
-  flex: 1 1 220px;
+  flex: 1 1 240px;
   min-width: 180px;
 }
 
@@ -370,7 +359,13 @@ a {
   padding: var(--sp-3) var(--sp-4);
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: var(--r-full);
+  border-radius: var(--r-md);
+  transition: border-color var(--t-fast) var(--ease);
+}
+
+.search-input:focus {
+  border-color: var(--accent);
+  outline: none;
 }
 
 .search-input::placeholder {
@@ -380,13 +375,14 @@ a {
 .filter-btn {
   padding: var(--sp-2) var(--sp-4);
   font-size: var(--fs-sm);
-  font-weight: 600;
+  font-weight: 500;
   color: var(--text-dim);
-  background: transparent;
+  background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: var(--r-full);
+  border-radius: var(--r-md);
   cursor: pointer;
-  transition: all var(--t-fast) var(--ease);
+  transition: color var(--t-fast) var(--ease), border-color var(--t-fast) var(--ease),
+    background var(--t-fast) var(--ease);
 }
 
 .filter-btn:hover {
@@ -395,9 +391,9 @@ a {
 }
 
 .filter-btn[aria-pressed='true'] {
-  color: var(--bg-deep);
-  background: var(--text);
-  border-color: transparent;
+  color: var(--accent-text);
+  background: var(--accent);
+  border-color: var(--accent);
 }
 
 .section-head {
@@ -409,8 +405,8 @@ a {
 
 .section-head h3 {
   font-size: var(--fs-lg);
-  font-weight: 700;
-  letter-spacing: -0.02em;
+  font-weight: 650;
+  letter-spacing: -0.01em;
 }
 
 .section-head span {
@@ -420,16 +416,20 @@ a {
 
 .game-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 212px), 1fr));
   gap: var(--sp-4);
 }
 
+/*
+ * Kartu game bergaya "visual dulu": blok gambar besar di atas, keterangan
+ * ringkas di bawah. Warna khas game hanya muncul di blok gambar itu —
+ * sisa antarmuka tetap netral, supaya hub tidak berubah jadi pelangi.
+ */
 .game-card {
   position: relative;
   display: flex;
   flex-direction: column;
-  gap: var(--sp-3);
-  padding: var(--sp-4);
+  padding: 0;
   overflow: hidden;
   text-align: left;
   background: var(--surface);
@@ -440,98 +440,86 @@ a {
     box-shadow var(--t-base) var(--ease);
 }
 
-.game-card::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(120% 90% at 0% 0%, color-mix(in oklab, var(--accent) 16%, transparent), transparent 60%);
-  opacity: 0;
-  transition: opacity var(--t-base) var(--ease);
-  pointer-events: none;
-}
-
 .game-card:hover:not(:disabled) {
-  transform: translateY(-4px);
-  border-color: color-mix(in oklab, var(--accent) 45%, var(--border));
+  transform: translateY(-3px);
+  border-color: var(--border-strong);
   box-shadow: var(--shadow-md);
-}
-
-.game-card:hover:not(:disabled)::before {
-  opacity: 1;
 }
 
 .game-card:disabled {
   cursor: not-allowed;
+}
+
+.game-card:disabled .card-thumb {
+  filter: grayscale(0.85);
+  opacity: 0.5;
+}
+
+.game-card:disabled .card-body {
   opacity: 0.55;
 }
 
-.card-icon {
+.card-thumb {
   display: grid;
   place-items: center;
-  width: 46px;
-  height: 46px;
-  font-size: 1.4rem;
+  aspect-ratio: 16 / 10;
+  font-size: 3rem;
   line-height: 1;
-  background: color-mix(in oklab, var(--accent) 16%, var(--surface-2));
-  border: 1px solid color-mix(in oklab, var(--accent) 30%, transparent);
-  border-radius: var(--r-md);
+  background: var(--thumb, var(--surface-3));
+  transition: filter var(--t-base) var(--ease);
+}
+
+.card-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+  padding: var(--sp-3) var(--sp-4) var(--sp-4);
 }
 
 .card-title {
   font-size: var(--fs-md);
-  font-weight: 700;
-  letter-spacing: -0.015em;
+  font-weight: 650;
+  letter-spacing: -0.01em;
 }
 
 .card-tagline {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
   font-size: var(--fs-sm);
+  line-height: 1.45;
   color: var(--text-dim);
 }
 
-.card-foot {
+.card-meta {
   display: flex;
   align-items: center;
   gap: var(--sp-2);
-  margin-top: auto;
-  padding-top: var(--sp-2);
-}
-
-.dots {
-  display: flex;
-  gap: 3px;
-}
-
-.dot {
-  width: 6px;
-  height: 6px;
-  background: var(--border-strong);
-  border-radius: var(--r-full);
-}
-
-.dot.on {
-  background: var(--accent);
+  margin-top: var(--sp-2);
+  font-size: var(--fs-xs);
+  color: var(--text-faint);
 }
 
 .card-best {
   margin-left: auto;
   font-family: var(--font-mono);
-  font-size: var(--fs-xs);
-  color: var(--text-faint);
+  font-variant-numeric: tabular-nums;
+  color: var(--accent);
 }
 
 .badge-soon {
   position: absolute;
   top: var(--sp-3);
   right: var(--sp-3);
-  padding: 2px var(--sp-2);
+  padding: 3px var(--sp-2);
   font-size: var(--fs-xs);
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  color: var(--text-faint);
-  background: var(--surface-2);
-  border: 1px solid var(--border);
-  border-radius: var(--r-full);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--text-dim);
+  background: var(--surface);
+  border-radius: var(--r-sm);
 }
 
 .empty-note {
@@ -547,17 +535,17 @@ a {
   place-items: center;
   gap: var(--sp-4);
   min-height: min(70vh, 640px);
-  padding: var(--sp-4);
+  padding: var(--sp-5);
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: var(--r-xl);
-  box-shadow: var(--shadow-md);
+  border-radius: var(--r-lg);
 }
 
 .pt-canvas {
   max-width: 100%;
   height: auto;
-  background: var(--bg-deep);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
   border-radius: var(--r-md);
   touch-action: none;
 }

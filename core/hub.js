@@ -21,24 +21,22 @@ const FILTERS = [
   { id: 'kata', label: 'Kata' },
 ];
 
-function difficultyDots(level) {
-  return el(
-    'div',
-    { class: 'dots', title: `${DIFFICULTY[level].label}`, 'aria-label': DIFFICULTY[level].label },
-    [1, 2, 3, 4, 5].map((i) => el('span', { class: `dot ${i <= level ? 'on' : ''}` })),
-  );
-}
+const capitalize = (t) => t.charAt(0).toUpperCase() + t.slice(1);
 
+/**
+ * Kartu bergaya "visual dulu": blok gambar besar, lalu keterangan ringkas.
+ * Warna khas game hanya dipakai sebagai tint lembut di blok gambar —
+ * tombol dan teks tetap memakai warna aksen tunggal milik situs.
+ */
 function gameCard(game, onPlay) {
   const isReady = game.status === 'ready';
   const best = isReady ? createStorage(game.id).best : null;
 
-  const card = el(
+  return el(
     'button',
     {
       class: 'game-card',
       type: 'button',
-      style: { '--accent': `var(${game.accent})` },
       disabled: !isReady,
       'aria-label': `${game.title}. ${game.tagline}${isReady ? '' : ' Belum tersedia.'}`,
       onClick: () => {
@@ -47,19 +45,26 @@ function gameCard(game, onPlay) {
         onPlay(game.id);
       },
     },
+    el('span', {
+      class: 'card-thumb',
+      'aria-hidden': 'true',
+      text: game.icon,
+      style: { '--thumb': `color-mix(in oklab, var(${game.accent}) 32%, var(--surface))` },
+    }),
     !isReady ? el('span', { class: 'badge-soon', text: 'Segera' }) : null,
-    el('span', { class: 'card-icon', 'aria-hidden': 'true', text: game.icon }),
-    el('span', { class: 'card-title', text: game.title }),
-    el('span', { class: 'card-tagline', text: game.tagline }),
     el(
       'span',
-      { class: 'card-foot' },
-      difficultyDots(game.difficulty),
-      best != null ? el('span', { class: 'card-best', text: `Rekor ${best}` }) : null,
+      { class: 'card-body' },
+      el('span', { class: 'card-title', text: game.title }),
+      el('span', { class: 'card-tagline', text: game.tagline }),
+      el(
+        'span',
+        { class: 'card-meta' },
+        el('span', { text: capitalize(game.tags[0]) }),
+        best != null ? el('span', { class: 'card-best', text: `Rekor ${best}` }) : null,
+      ),
     ),
   );
-
-  return card;
 }
 
 function matches(game, { query, filter }) {

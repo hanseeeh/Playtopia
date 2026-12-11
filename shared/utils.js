@@ -32,6 +32,20 @@ export const hitRect = (a, b) =>
 /** Jarak kuadrat — pakai ini kalau cuma mau membandingkan jarak (lebih cepat). */
 export const dist2 = (ax, ay, bx, by) => (ax - bx) ** 2 + (ay - by) ** 2;
 
+/**
+ * Menerapkan objek gaya ke sebuah elemen.
+ *
+ * Object.assign(node.style, ...) TIDAK bisa dipakai untuk CSS custom property
+ * (--nama): penugasannya diabaikan tanpa error sama sekali. Properti semacam
+ * itu wajib lewat setProperty().
+ */
+function setStyle(node, styles) {
+  for (const [key, value] of Object.entries(styles)) {
+    if (key.startsWith('--')) node.style.setProperty(key, value);
+    else node.style[key] = value;
+  }
+}
+
 /** Bikin elemen DOM dengan ringkas: el('div', { class: 'x' }, child, child) */
 export function el(tag, attrs = {}, ...children) {
   const node = document.createElement(tag);
@@ -40,7 +54,7 @@ export function el(tag, attrs = {}, ...children) {
     if (k === 'class') node.className = v;
     else if (k === 'text') node.textContent = v;
     else if (k === 'html') node.innerHTML = v;
-    else if (k === 'style' && typeof v === 'object') Object.assign(node.style, v);
+    else if (k === 'style' && typeof v === 'object') setStyle(node, v);
     else if (k.startsWith('on') && typeof v === 'function') node.addEventListener(k.slice(2).toLowerCase(), v);
     else node.setAttribute(k, v === true ? '' : v);
   }
