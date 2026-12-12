@@ -3,13 +3,13 @@
 > Berkas ini dibuat otomatis oleh `npm run roadmap`.
 > Jangan diedit manual — ubah `src/games/registry.ts`, lalu jalankan ulang.
 
-**5 dari 39 game sudah bisa dimainkan** (13%).
+**6 dari 39 game sudah bisa dimainkan** (15%).
 
 Urutannya dari yang paling gampang dibuat ke yang paling susah. Kalau mau
 menambah game, ambil yang paling atas yang masih kosong — tiap tingkat
 membangun keterampilan yang dipakai tingkat berikutnya.
 
-## Sangat mudah — 3/8 selesai
+## Sangat mudah — 4/8 selesai
 
 _Logikanya ringan, cocok jadi langkah pertama_
 
@@ -18,7 +18,7 @@ _Logikanya ringan, cocok jadi langkah pertama_
 | ✅ | **Tic Tac Toe** | Tiga berturut menang. Lawan AI yang tak bisa dikalahkan. |
 | ✅ | **Lights Out** | Matikan semua lampu. Satu klik memengaruhi tetangganya. |
 | ✅ | **Memory Match** | Temukan semua pasangan kartu dengan langkah seminimal mungkin. |
-| ⬜ | **Reaction Time** | Secepat apa jarimu? Klik begitu warnanya berubah. |
+| ✅ | **Reaction Time** | Secepat apa jarimu? Klik begitu warnanya berubah. |
 | ⬜ | **Whack-a-Mole** | Pukul yang muncul, jangan yang salah. |
 | ⬜ | **Simon Says** | Ikuti urutan warna yang makin panjang. |
 | ⬜ | **Hangman** | Tebak katanya sebelum kesempatanmu habis. |

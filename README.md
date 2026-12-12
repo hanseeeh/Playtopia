@@ -4,7 +4,7 @@ Kumpulan game klasik sederhana yang langsung jalan di browser. Tanpa
 install, tanpa daftar akun, tanpa server — semua berjalan di perangkat
 pemain, dan skornya pun disimpan di sana.
 
-**5 dari 39 game sudah bisa dimainkan.** Daftar lengkapnya beserta urutan
+**6 dari 39 game sudah bisa dimainkan.** Daftar lengkapnya beserta urutan
 pengerjaannya ada di [ROADMAP.md](ROADMAP.md).
 
 | Game | Tingkat |
@@ -12,6 +12,7 @@ pengerjaannya ada di [ROADMAP.md](ROADMAP.md).
 | Tic Tac Toe | Sangat mudah |
 | Lights Out | Sangat mudah |
 | Memory Match | Sangat mudah |
+| Reaction Time | Sangat mudah |
 | Snake | Mudah |
 | 2048 | Mudah |
 

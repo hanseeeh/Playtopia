@@ -60,7 +60,8 @@ export const games: GameEntry[] = [
     accent: 'lime',
     difficulty: 1,
     tags: ['refleks', 'tes', 'cepat'],
-    status: 'soon',
+    status: 'ready',
+    load: () => import('./ReactionTime'),
   },
   {
     id: 'whack-a-mole',

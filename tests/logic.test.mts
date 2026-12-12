@@ -11,6 +11,9 @@ import {
 } from '../src/games/logic/tictactoe.ts';
 import { slideLine, move, hasMoves, SIZE } from '../src/games/logic/n2048.ts';
 import { SIZES, isSolved, press, scramble, type Board as PapanLampu } from '../src/games/logic/lightsOut.ts';
+import {
+  MIN_DELAY, MAX_DELAY, ROUNDS, average, bestOf, grade, randomDelay,
+} from '../src/games/logic/reaction.ts';
 
 let gagal = 0;
 const cek = (nama: string, lulus: boolean, info = '') => {
@@ -135,6 +138,38 @@ console.log('\nLights Out');
     }
     cek(`papan ${config.label}: 40 acakan selalu punya solusi dan tidak langsung beres`, semua);
   }
+}
+
+/* ============================ REACTION TIME ============================== */
+console.log('\nReaction Time');
+{
+  // Jeda acak tidak boleh pernah keluar dari rentangnya, karena jeda yang
+  // terlalu pendek membuat pemain tidak mungkin bereaksi tepat waktu.
+  cek('jeda terpendek tepat di batas bawah', randomDelay(() => 0) === MIN_DELAY);
+  cek('jeda terpanjang tepat di batas atas', randomDelay(() => 1) === MAX_DELAY);
+
+  let diLuar = 0;
+  for (let i = 0; i < 2000; i++) {
+    const ms = randomDelay();
+    if (ms < MIN_DELAY || ms > MAX_DELAY) diLuar++;
+  }
+  cek('2000 jeda acak semuanya di dalam rentang', diLuar === 0, `(${diLuar} di luar)`);
+
+  const variasi = new Set(Array.from({ length: 200 }, () => randomDelay()));
+  cek('jedanya benar-benar bervariasi', variasi.size > 100, `(${variasi.size} nilai berbeda)`);
+
+  cek('rata-rata kosong bernilai null', average([]) === null);
+  cek('rata-rata dibulatkan', average([200, 201]) === 201, `(dapat ${average([200, 201])})`);
+  cek('rata-rata beberapa angka', average([200, 300, 400]) === 300);
+  cek('terbaik kosong bernilai null', bestOf([]) === null);
+  cek('terbaik adalah yang terkecil', bestOf([320, 210, 265]) === 210);
+
+  cek('180 ms bukan lagi "Luar biasa"', grade(180).label === 'Cepat');
+  cek('179 ms masih "Luar biasa"', grade(179).label === 'Luar biasa');
+  cek('250 ms dinilai "Bagus"', grade(250).label === 'Bagus');
+  cek('500 ms dinilai "Santai"', grade(500).label === 'Santai');
+  cek('tiap nilai punya catatan', [100, 200, 250, 300, 900].every((ms) => grade(ms).note.length > 0));
+  cek('satu sesi berisi 5 percobaan', ROUNDS === 5);
 }
 
 console.log(gagal === 0 ? '\nSEMUA UJI LULUS\n' : `\n${gagal} UJI GAGAL\n`);
