@@ -78,6 +78,17 @@
   --animate-fade: fade 180ms ease-out;
 }
 
+@utility page {
+  margin-inline: auto;
+  width: 100%;
+  max-width: 1120px;
+  padding: 1.5rem 1rem;
+
+  @media (width >= 40rem) {
+    padding-inline: 1.5rem;
+  }
+}
+
 @layer base {
   html {
     color-scheme: light;

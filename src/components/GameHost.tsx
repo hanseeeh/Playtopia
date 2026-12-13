@@ -23,24 +23,26 @@ export function GameHost({ id }: { id: string }) {
   }, [entry, setGame]);
 
   return (
-    <div
-      className="relative grid min-h-[min(70vh,640px)] place-items-center gap-4 rounded-2xl border border-line bg-surface p-4 sm:p-6"
-      style={{ '--accent': `var(--game-${entry.accent})` } as CSSProperties}
-    >
-      {!Game ? (
-        <Notice
-          title={`${entry.title} belum tersedia`}
-          message="Game ini masih dalam daftar rencana. Pilih game lain dulu, ya."
-          link="Lihat game lain"
-        />
-      ) : game?.id !== id ? (
-        loading
-      ) : (
-        <Suspense fallback={loading}>
-          <Game key={restartKey} />
-        </Suspense>
-      )}
-      <Overlay />
+    <div className="page">
+      <div
+        className="relative grid min-h-[min(70vh,640px)] place-items-center gap-4 rounded-2xl border border-line bg-surface p-4 sm:p-6"
+        style={{ '--accent': `var(--game-${entry.accent})` } as CSSProperties}
+      >
+        {!Game ? (
+          <Notice
+            title={`${entry.title} belum tersedia`}
+            message="Game ini masih dalam daftar rencana. Pilih game lain dulu, ya."
+            link="Lihat game lain"
+          />
+        ) : game?.id !== id ? (
+          loading
+        ) : (
+          <Suspense fallback={loading}>
+            <Game key={restartKey} />
+          </Suspense>
+        )}
+        <Overlay />
+      </div>
     </div>
   );
 }

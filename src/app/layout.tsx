@@ -28,7 +28,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       <body className="flex min-h-dvh flex-col">
         <ShellProvider>
           <Topbar />
-          <main className="mx-auto w-full max-w-[1120px] flex-1 px-4 py-6 sm:px-6">{children}</main>
+          <main className="flex-1">{children}</main>
           <footer className="flex flex-wrap justify-center gap-2 px-4 py-8 text-xs text-faint">
             <span>Playtopia — dibuat oleh Hans Thobie Sachio</span>
             <span aria-hidden className="opacity-50">
