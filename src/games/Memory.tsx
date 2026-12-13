@@ -1,169 +1,94 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
+import { HelpBar, Key, Segmented } from '@/components/ui';
 import { useGame } from '@/hooks/useGame';
-import { HelpBar, Key } from '@/components/game/HelpBar';
 import { cx, formatTime, shuffle } from '@/lib/utils';
 
-const SYMBOLS = [
-  '🍎', '🍋', '🍇', '🍉', '🍓', '🥝', '🍒', '🥑',
-  '🌵', '🌻', '🍄', '🌙', '⭐', '⚡', '🔥', '❄️',
-  '🐙', '🦊', '🐸', '🦋',
-] as const;
+const SYMBOLS = ['🍎', '🍋', '🍇', '🍉', '🍓', '🥝', '🍒', '🥑', '🌵', '🌻', '🍄', '🌙', '⭐', '⚡', '🔥', '❄️', '🐙', '🦊', '🐸', '🦋'];
 
-interface Level {
-  id: string;
-  label: string;
-  cols: number;
-  pairs: number;
-}
-
-const LEVELS: readonly Level[] = [
-  { id: 'easy', label: 'Mudah', cols: 4, pairs: 6 },
-  { id: 'medium', label: 'Sedang', cols: 4, pairs: 8 },
-  { id: 'hard', label: 'Sulit', cols: 5, pairs: 10 },
+const LEVELS = [
+  { value: 'easy', label: 'Mudah', cols: 4, pairs: 6 },
+  { value: 'medium', label: 'Sedang', cols: 4, pairs: 8 },
+  { value: 'hard', label: 'Sulit', cols: 5, pairs: 10 },
 ];
 
-const buildDeck = (pairs: number): string[] =>
-  shuffle(shuffle(SYMBOLS).slice(0, pairs).flatMap((symbol) => [symbol, symbol]));
+const buildDeck = (pairs: number) => shuffle(shuffle(SYMBOLS).slice(0, pairs).flatMap((symbol) => [symbol, symbol]));
 
 export default function Memory() {
-  const { storage, setHud, showOverlay, hideOverlay, sfx } = useGame();
-
-  const [levelId, setLevelId] = useState<string>(() => storage.get<string>('level', 'medium'));
-  const level = LEVELS.find((item) => item.id === levelId) ?? LEVELS[1];
-
-  const [deck, setDeck] = useState<string[]>(() => buildDeck(level.pairs));
-  const [done, setDone] = useState<Set<number>>(() => new Set());
+  const { storage, setHud, showOverlay, restart, sfx } = useGame();
+  const [level] = useState(() => LEVELS.find((item) => item.value === storage.get('level', 'medium')) ?? LEVELS[1]);
+  const [deck] = useState(() => buildDeck(level.pairs));
+  const [matched, setMatched] = useState<number[]>([]);
   const [opened, setOpened] = useState<number[]>([]);
   const [moves, setMoves] = useState(0);
-  const [locked, setLocked] = useState(false);
   const [seconds, setSeconds] = useState(0);
-  const [running, setRunning] = useState(false);
 
-  const matchedPairs = done.size / 2;
-  const won = deck.length > 0 && done.size === deck.length;
-  const bestKey = `best-${levelId}`;
-
-  /* ------------------------------- Waktu -------------------------------- */
+  const started = moves > 0 || opened.length > 0;
+  const won = matched.length === deck.length;
+  const bestKey = `best-${level.value}`;
 
   useEffect(() => {
-    if (!running || won) return;
-    const timer = window.setInterval(() => setSeconds((value) => value + 1), 1000);
-    return () => window.clearInterval(timer);
-  }, [running, won]);
-
-  /* --------------------------------- HUD -------------------------------- */
+    if (!started || won) return;
+    const timer = setInterval(() => setSeconds((value) => value + 1), 1000);
+    return () => clearInterval(timer);
+  }, [started, won]);
 
   useEffect(() => {
     setHud('Langkah', moves);
     setHud('Waktu', formatTime(seconds));
-
-    const best = storage.get<number | null>(bestKey, null);
-    setHud('Rekor', best ?? '—');
+    setHud('Rekor', storage.best(bestKey) ?? '—');
   }, [moves, seconds, bestKey, setHud, storage]);
 
-  /* ---------------------------- Membuka kartu --------------------------- */
+  useEffect(() => {
+    if (!won) return;
+    sfx.win();
+    const { best, isNewRecord } = storage.submitScore(moves, { key: bestKey, lowerIsBetter: true });
+    const time = formatTime(seconds);
+
+    const timer = setTimeout(() => {
+      showOverlay({
+        title: 'Semua pasangan ketemu!',
+        message: isNewRecord
+          ? `Rekor baru: ${moves} langkah dalam ${time}.`
+          : `${moves} langkah dalam ${time}. Rekormu ${best} langkah.`,
+        tone: 'win',
+        actions: [{ label: 'Main lagi', primary: true, onClick: restart }],
+      });
+    }, 380);
+
+    return () => clearTimeout(timer);
+  }, [won, moves, seconds, bestKey, restart, showOverlay, sfx, storage]);
 
   const flip = (index: number) => {
-    if (locked || done.has(index) || opened.includes(index)) return;
-    if (!running) setRunning(true);
-
+    if (opened.length === 2 || opened.includes(index) || matched.includes(index)) return;
     sfx.pick();
+
     const next = [...opened, index];
     setOpened(next);
-
     if (next.length < 2) return;
 
-    setMoves((value) => value + 1);
+    setMoves(moves + 1);
     const [a, b] = next;
 
     if (deck[a] === deck[b]) {
       sfx.good();
-      setDone((current) => new Set(current).add(a).add(b));
+      setMatched([...matched, a, b]);
       setOpened([]);
-      return;
+    } else {
+      sfx.bad();
+      setTimeout(() => setOpened([]), 760);
     }
-
-    // Tidak cocok: papan dikunci sebentar supaya kartu ketiga tidak bisa
-    // dibuka sebelum pasangan yang salah tertutup kembali.
-    setLocked(true);
-    sfx.bad();
-    window.setTimeout(() => {
-      setOpened([]);
-      setLocked(false);
-    }, 760);
   };
 
-  /* ------------------------------- Menang ------------------------------- */
-
-  const announced = useRef(false);
-
-  const restartBoard = useCallback(
-    (nextLevel: Level) => {
-      announced.current = false;
-      setDeck(buildDeck(nextLevel.pairs));
-      setDone(new Set());
-      setOpened([]);
-      setMoves(0);
-      setLocked(false);
-      setSeconds(0);
-      setRunning(false);
-      hideOverlay();
-    },
-    [hideOverlay],
-  );
-
-  useEffect(() => {
-    if (!won || announced.current) return;
-    announced.current = true;
-    setRunning(false);
-    sfx.win();
-
-    const previous = storage.get<number | null>(bestKey, null);
-    const isNewRecord = previous === null || moves < previous;
-    if (isNewRecord) storage.set(bestKey, moves);
-
-    const timer = window.setTimeout(() => {
-      showOverlay({
-        title: 'Semua pasangan ketemu!',
-        message: isNewRecord
-          ? `Rekor baru: ${moves} langkah dalam ${formatTime(seconds)}.`
-          : `${moves} langkah dalam ${formatTime(seconds)}. Rekormu ${previous} langkah.`,
-        tone: 'win',
-        actions: [{ label: 'Main lagi', primary: true, onClick: () => restartBoard(level) }],
-      });
-    }, 380);
-
-    return () => window.clearTimeout(timer);
-  }, [won, moves, seconds, bestKey, level, restartBoard, showOverlay, sfx, storage]);
-
-  const changeLevel = (next: Level) => {
-    setLevelId(next.id);
-    storage.set('level', next.id);
-    restartBoard(next);
+  const changeLevel = (next: string) => {
+    storage.set('level', next);
+    restart();
   };
-
-  /* ------------------------------ Tampilan ------------------------------ */
 
   return (
     <>
-      <div className="flex gap-0.5 rounded-full border border-line bg-surface-2 p-[3px]" role="group">
-        {LEVELS.map((item) => (
-          <button
-            key={item.id}
-            type="button"
-            aria-pressed={levelId === item.id}
-            onClick={() => changeLevel(item)}
-            className={cx(
-              'rounded-full px-4 py-2 text-sm font-semibold transition',
-              levelId === item.id ? 'bg-accent text-accent-text' : 'text-dim hover:text-text',
-            )}
-          >
-            {item.label}
-          </button>
-        ))}
-      </div>
+      <Segmented options={LEVELS} value={level.value} onChange={changeLevel} />
 
       <div
         className="grid w-full max-w-[440px] gap-2"
@@ -172,7 +97,8 @@ export default function Memory() {
         aria-label="Papan kartu"
       >
         {deck.map((symbol, index) => {
-          const face = done.has(index) || opened.includes(index);
+          const done = matched.includes(index);
+          const face = done || opened.includes(index);
 
           return (
             <button
@@ -183,11 +109,9 @@ export default function Memory() {
               onClick={() => flip(index)}
               className={cx(
                 'grid aspect-[3/4] place-items-center rounded-xl border text-[clamp(1.4rem,7vw,2rem)] transition',
-                face
-                  ? done.has(index)
-                    ? 'border-line bg-surface-2 opacity-50'
-                    : 'border-accent/50 bg-accent/15'
-                  : 'border-line bg-surface-2 text-faint hover:border-line-strong hover:bg-surface-3',
+                done && 'border-line bg-surface-2 opacity-50',
+                face && !done && 'border-accent/50 bg-accent/15',
+                !face && 'border-line bg-surface-2 text-faint hover:border-line-strong hover:bg-surface-3',
               )}
             >
               {face ? symbol : '?'}
@@ -197,7 +121,7 @@ export default function Memory() {
       </div>
 
       <p className="min-h-[1.5em] text-sm text-dim">
-        {matchedPairs} dari {level.pairs} pasangan ditemukan.
+        {matched.length / 2} dari {level.pairs} pasangan ditemukan.
       </p>
 
       <HelpBar>

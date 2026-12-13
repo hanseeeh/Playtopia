@@ -1,60 +1,29 @@
-/**
- * Membuat ROADMAP.md dari registry game.
- *
- * Daftar game hanya ditulis sekali, yaitu di src/games/registry.ts. Roadmap
- * diturunkan dari sana supaya tidak pernah berbeda dengan isi situsnya.
- *
- * Jalankan: npm run roadmap
- */
-
 import { writeFile } from 'node:fs/promises';
-import { join, dirname } from 'node:path';
-import { fileURLToPath } from 'node:url';
-import { games, DIFFICULTY, DIFFICULTY_LEVELS } from '../src/games/registry.ts';
+import { DIFFICULTIES, games } from '../src/games/registry.ts';
 
-const root = join(dirname(fileURLToPath(import.meta.url)), '..');
+const ready = games.filter((game) => game.load).length;
 
-const siap = games.filter((g) => g.status === 'ready');
-const persen = Math.round((siap.length / games.length) * 100);
-
-const baris: string[] = [
+const lines = [
   '# Roadmap Playtopia',
   '',
-  '> Berkas ini dibuat otomatis oleh `npm run roadmap`.',
-  '> Jangan diedit manual — ubah `src/games/registry.ts`, lalu jalankan ulang.',
+  '> Dibuat otomatis oleh `npm run roadmap` dari `src/games/registry.ts`.',
   '',
-  `**${siap.length} dari ${games.length} game sudah bisa dimainkan** (${persen}%).`,
+  `**${ready} dari ${games.length} game sudah bisa dimainkan** (${Math.round((ready / games.length) * 100)}%).`,
   '',
   'Urutannya dari yang paling gampang dibuat ke yang paling susah. Kalau mau',
-  'menambah game, ambil yang paling atas yang masih kosong — tiap tingkat',
-  'membangun keterampilan yang dipakai tingkat berikutnya.',
+  'menambah game, ambil yang paling atas yang masih kosong.',
   '',
 ];
 
-for (const level of DIFFICULTY_LEVELS) {
-  const isi = games.filter((g) => g.difficulty === level);
-  if (isi.length === 0) continue;
+DIFFICULTIES.forEach((difficulty, index) => {
+  const group = games.filter((game) => game.difficulty === index + 1);
+  const done = group.filter((game) => game.load).length;
 
-  const info = DIFFICULTY[level];
-  const selesai = isi.filter((g) => g.status === 'ready').length;
+  lines.push(`## ${difficulty.label} — ${done}/${group.length} selesai`, '', `_${difficulty.note}_`, '');
+  lines.push('| Status | Game | Keterangan |', '| :---: | --- | --- |');
+  for (const game of group) lines.push(`| ${game.load ? '✅' : '⬜'} | **${game.title}** | ${game.tagline} |`);
+  lines.push('');
+});
 
-  baris.push(`## ${info.label} — ${selesai}/${isi.length} selesai`, '', `_${info.note}_`, '');
-  baris.push('| Status | Game | Keterangan |', '| :---: | --- | --- |');
-
-  for (const game of isi) {
-    const tanda = game.status === 'ready' ? '✅' : '⬜';
-    baris.push(`| ${tanda} | **${game.title}** | ${game.tagline} |`);
-  }
-
-  baris.push('');
-}
-
-baris.push(
-  '---',
-  '',
-  'Cara menambah game: lihat [docs/ADDING-A-GAME.md](docs/ADDING-A-GAME.md).',
-  '',
-);
-
-await writeFile(join(root, 'ROADMAP.md'), baris.join('\n'), 'utf8');
-console.log(`ROADMAP.md diperbarui — ${siap.length}/${games.length} game siap.`);
+await writeFile('ROADMAP.md', lines.join('\n'));
+console.log(`ROADMAP.md: ${ready}/${games.length} game siap`);

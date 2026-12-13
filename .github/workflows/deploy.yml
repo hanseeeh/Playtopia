@@ -1,24 +1,15 @@
-# Membangun Playtopia dan menerbitkannya ke GitHub Pages.
-#
-# Sekali saja sebelum ini jalan: buka Settings -> Pages di repositori, lalu
-# pada bagian "Build and deployment" pilih Source = "GitHub Actions".
-#
-# Setelah itu tiap push ke main otomatis ter-deploy.
-
 name: Deploy ke GitHub Pages
 
 on:
   push:
     branches: [main]
-  workflow_dispatch: # bisa dijalankan manual dari tab Actions
+  workflow_dispatch:
 
-# Izin minimal yang dibutuhkan untuk menerbitkan ke Pages.
 permissions:
   contents: read
   pages: write
   id-token: write
 
-# Kalau ada beberapa push beruntun, biarkan yang terbaru saja yang selesai.
 concurrency:
   group: pages
   cancel-in-progress: true
@@ -44,8 +35,6 @@ jobs:
         run: npm test
 
       - name: Build situs statis
-        # GITHUB_PAGES=true membuat next.config.ts memasang basePath /Playtopia,
-        # karena situsnya dilayani di <user>.github.io/Playtopia, bukan di akar.
         env:
           GITHUB_PAGES: 'true'
         run: npm run build

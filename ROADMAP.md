@@ -1,13 +1,11 @@
 # Roadmap Playtopia
 
-> Berkas ini dibuat otomatis oleh `npm run roadmap`.
-> Jangan diedit manual — ubah `src/games/registry.ts`, lalu jalankan ulang.
+> Dibuat otomatis oleh `npm run roadmap` dari `src/games/registry.ts`.
 
 **6 dari 39 game sudah bisa dimainkan** (15%).
 
 Urutannya dari yang paling gampang dibuat ke yang paling susah. Kalau mau
-menambah game, ambil yang paling atas yang masih kosong — tiap tingkat
-membangun keterampilan yang dipakai tingkat berikutnya.
+menambah game, ambil yang paling atas yang masih kosong.
 
 ## Sangat mudah — 4/8 selesai
 
@@ -82,7 +80,3 @@ _Fisika akurat atau engine pencarian langkah_
 | ⬜ | **Bomb Blaster** | Pasang bom, hancurkan dinding, jangan kena ledakanmu. |
 | ⬜ | **Billiards** | Fisika tumbukan bola dan sudut yang presisi. |
 | ⬜ | **Chess** | Papan lengkap dengan engine minimax dan evaluasi posisi. |
-
----
-
-Cara menambah game: lihat [docs/ADDING-A-GAME.md](docs/ADDING-A-GAME.md).

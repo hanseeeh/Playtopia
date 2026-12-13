@@ -9,7 +9,7 @@
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
     "roadmap": "node --experimental-strip-types --no-warnings scripts/build-roadmap.mts",
-    "test": "node --experimental-strip-types --no-warnings tests/logic.test.mts && node --experimental-strip-types --no-warnings tests/snake.test.mts"
+    "test": "node --experimental-strip-types --no-warnings --test \"tests/*.test.mts\""
   },
   "dependencies": {
     "next": "16.5.1",

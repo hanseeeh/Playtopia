@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import type { ReactNode } from 'react';
-import { ShellProvider } from '@/components/shell/ShellContext';
-import { Topbar } from '@/components/shell/Topbar';
+import { ShellProvider } from '@/components/Shell';
+import { Topbar } from '@/components/Topbar';
 import './globals.css';
 
 export const metadata: Metadata = {
@@ -15,18 +15,9 @@ export const viewport: Viewport = {
   themeColor: '#f5f6f8',
 };
 
-/**
- * Skrip ini berjalan sebelum halaman digambar, supaya pengguna bertema
- * gelap tidak melihat kedipan putih lebih dulu. Preferensinya disimpan
- * sebagai JSON, jadi perlu di-parse.
- */
-const themeScript = `
-try {
-  var stored = localStorage.getItem('playtopia.prefs.theme');
-  var theme = stored ? JSON.parse(stored) : 'light';
-  document.documentElement.dataset.theme = theme === 'dark' ? 'dark' : 'light';
-} catch (error) {}
-`;
+const themeScript = `try {
+  if (JSON.parse(localStorage.getItem('playtopia.prefs.theme')) === 'dark') document.documentElement.dataset.theme = 'dark';
+} catch {}`;
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
@@ -34,23 +25,17 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
-      <body className="min-h-dvh">
+      <body className="flex min-h-dvh flex-col">
         <ShellProvider>
-          <div className="flex min-h-dvh flex-col">
-            <Topbar />
-
-            <main className="mx-auto w-full max-w-[1120px] flex-1 px-4 py-6 sm:px-6">
-              {children}
-            </main>
-
-            <footer className="flex flex-wrap justify-center gap-2 px-4 py-8 text-xs text-faint">
-              <span>Playtopia — dibuat oleh Hans Thobie Sachio</span>
-              <span aria-hidden className="opacity-50">
-                ·
-              </span>
-              <span>Berjalan sepenuhnya di browser kamu</span>
-            </footer>
-          </div>
+          <Topbar />
+          <main className="mx-auto w-full max-w-[1120px] flex-1 px-4 py-6 sm:px-6">{children}</main>
+          <footer className="flex flex-wrap justify-center gap-2 px-4 py-8 text-xs text-faint">
+            <span>Playtopia — dibuat oleh Hans Thobie Sachio</span>
+            <span aria-hidden className="opacity-50">
+              ·
+            </span>
+            <span>Berjalan sepenuhnya di browser kamu</span>
+          </footer>
         </ShellProvider>
       </body>
     </html>

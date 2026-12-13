@@ -59,28 +59,33 @@ yang bisa ditaruh di hosting mana pun.
 
 ```
 src/
-  app/              Rute Next.js
-    page.tsx          Beranda (daftar game)
-    games/[id]/       Halaman tiap game
-  components/
-    shell/            Topbar, context, tema, suara
-    game/             Overlay, d-pad, panggung game
-    hub/              Kartu dan daftar game di beranda
-  games/
-    registry.ts       Satu-satunya daftar game
-    *.tsx             Komponen tiap game
-    logic/            Aturan main murni, bisa diuji tanpa browser
-  hooks/            useGame, useGameLoop, useCanvas, useKeyboard, useSwipe
-  lib/              Loop, storage, suara, utilitas
-tests/              Uji aturan main
-scripts/            Pembuat roadmap dan perbaikan pasca-build
+  app/          Rute Next.js: beranda, halaman game, layout, CSS
+  components/   Shell, Topbar, Hub, GameHost, Overlay, ui
+  games/        registry.ts, komponen tiap game, logic/ berisi aturan main
+  hooks/        useGame, useLoop, useDirection
+  lib/          storage, sound, utils
+tests/          Uji aturan main (node:test)
+scripts/        Pembuat roadmap dan perbaikan pasca-build
 ```
 
-Menambah game cukup menyentuh dua tempat: satu berkas komponen di
-`src/games/`, dan satu entri di `src/games/registry.ts`. Halaman dan
-kartunya muncul sendiri.
+---
 
-Panduan lengkapnya: [docs/ADDING-A-GAME.md](docs/ADDING-A-GAME.md).
+## Menambah game
+
+1. Tulis aturan mainnya di `src/games/logic/<nama>.ts` tanpa React dan
+   tanpa alias `@/`, lalu uji di `tests/<nama>.test.mts`.
+2. Buat komponennya di `src/games/<Nama>.tsx` dengan `'use client'` dan
+   `export default`. Ambil `storage`, `setHud`, `showOverlay`, `restart`,
+   dan `sfx` dari `useGame()`.
+3. Di `src/games/registry.ts`, tambahkan `load: () => import('./<Nama>')`
+   pada entri gamenya. Halaman dan kartunya muncul sendiri.
+4. Jalankan `npm run roadmap`.
+
+Pakai `useLoop` untuk game yang bergerak tiap frame dan `useDirection`
+untuk kontrol arah (keyboard dan geser). Untuk warna, pakai token tema
+seperti `bg-surface`, `text-dim`, `bg-accent`, bukan warna mentah.
+
+Sebelum commit: `npm run typecheck`, `npm test`, `npm run lint`.
 
 ---
 

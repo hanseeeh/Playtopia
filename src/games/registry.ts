@@ -1,24 +1,29 @@
-import type { Difficulty, GameEntry } from '@/types/game';
+import type { ComponentType } from 'react';
 
-/**
- * ===========================================================================
- *  REGISTRY GAME
- * ===========================================================================
- *  Satu-satunya berkas yang perlu disentuh saat menambah game baru.
- *
- *  `load` memakai dynamic import, jadi kode sebuah game baru diunduh saat
- *  game itu dibuka. Mau ada 10 atau 100 game, halaman depan tetap ringan.
- *
- *  Tipe GameEntry berupa union: hanya entri berstatus 'ready' yang boleh
- *  punya `load`. Lupa menambahkannya ditolak compiler, bukan baru ketahuan
- *  sebagai halaman kosong saat dijalankan.
- *
- *  Panduan membuat gamenya: docs/ADDING-A-GAME.md
- * ===========================================================================
- */
+export type Accent = 'cyan' | 'pink' | 'amber' | 'green' | 'violet' | 'orange' | 'lime' | 'red' | 'blue' | 'teal';
 
-export const games: GameEntry[] = [
-  /* ------------------------- Tingkat 1: sangat mudah ------------------------ */
+export interface Game {
+  id: string;
+  title: string;
+  tagline: string;
+  icon: string;
+  accent: Accent;
+  difficulty: 1 | 2 | 3 | 4 | 5;
+  tags: string[];
+  load?: () => Promise<{ default: ComponentType }>;
+}
+
+export const DIFFICULTIES = [
+  { label: 'Sangat mudah', note: 'Logikanya ringan, cocok jadi langkah pertama' },
+  { label: 'Mudah', note: 'Perlu game loop dan tabrakan sederhana' },
+  { label: 'Menengah', note: 'State lebih banyak, atau butuh AI/generator' },
+  { label: 'Menengah-sulit', note: 'Aturan berlapis, drag & drop, atau AI berperilaku' },
+  { label: 'Sulit', note: 'Fisika akurat atau engine pencarian langkah' },
+];
+
+export const findGame = (id: string) => games.find((game) => game.id === id);
+
+export const games: Game[] = [
   {
     id: 'tictactoe',
     title: 'Tic Tac Toe',
@@ -27,7 +32,6 @@ export const games: GameEntry[] = [
     accent: 'cyan',
     difficulty: 1,
     tags: ['papan', 'strategi', '2 pemain', 'ai'],
-    status: 'ready',
     load: () => import('./TicTacToe'),
   },
   {
@@ -38,7 +42,6 @@ export const games: GameEntry[] = [
     accent: 'amber',
     difficulty: 1,
     tags: ['puzzle', 'logika', 'grid'],
-    status: 'ready',
     load: () => import('./LightsOut'),
   },
   {
@@ -49,7 +52,6 @@ export const games: GameEntry[] = [
     accent: 'violet',
     difficulty: 1,
     tags: ['kartu', 'ingatan', 'puzzle'],
-    status: 'ready',
     load: () => import('./Memory'),
   },
   {
@@ -60,7 +62,6 @@ export const games: GameEntry[] = [
     accent: 'lime',
     difficulty: 1,
     tags: ['refleks', 'tes', 'cepat'],
-    status: 'ready',
     load: () => import('./ReactionTime'),
   },
   {
@@ -71,7 +72,6 @@ export const games: GameEntry[] = [
     accent: 'orange',
     difficulty: 1,
     tags: ['refleks', 'arcade', 'cepat'],
-    status: 'soon',
   },
   {
     id: 'simon',
@@ -81,7 +81,6 @@ export const games: GameEntry[] = [
     accent: 'teal',
     difficulty: 1,
     tags: ['ingatan', 'urutan', 'musik'],
-    status: 'soon',
   },
   {
     id: 'hangman',
@@ -91,7 +90,6 @@ export const games: GameEntry[] = [
     accent: 'pink',
     difficulty: 1,
     tags: ['kata', 'tebak', 'bahasa'],
-    status: 'soon',
   },
   {
     id: 'typing-test',
@@ -101,10 +99,7 @@ export const games: GameEntry[] = [
     accent: 'blue',
     difficulty: 1,
     tags: ['kata', 'tes', 'cepat'],
-    status: 'soon',
   },
-
-  /* ----------------------------- Tingkat 2: mudah -------------------------- */
   {
     id: 'snake',
     title: 'Snake',
@@ -113,7 +108,6 @@ export const games: GameEntry[] = [
     accent: 'green',
     difficulty: 2,
     tags: ['arcade', 'grid', 'klasik'],
-    status: 'ready',
     load: () => import('./Snake'),
   },
   {
@@ -124,7 +118,6 @@ export const games: GameEntry[] = [
     accent: 'orange',
     difficulty: 2,
     tags: ['puzzle', 'angka', 'grid'],
-    status: 'ready',
     load: () => import('./Game2048'),
   },
   {
@@ -135,7 +128,6 @@ export const games: GameEntry[] = [
     accent: 'cyan',
     difficulty: 2,
     tags: ['arcade', 'klasik', '2 pemain'],
-    status: 'soon',
   },
   {
     id: 'block-breaker',
@@ -145,7 +137,6 @@ export const games: GameEntry[] = [
     accent: 'red',
     difficulty: 2,
     tags: ['arcade', 'klasik', 'bola'],
-    status: 'soon',
   },
   {
     id: 'connect-four',
@@ -155,7 +146,6 @@ export const games: GameEntry[] = [
     accent: 'amber',
     difficulty: 2,
     tags: ['papan', 'strategi', '2 pemain', 'ai'],
-    status: 'soon',
   },
   {
     id: 'sliding-puzzle',
@@ -165,7 +155,6 @@ export const games: GameEntry[] = [
     accent: 'violet',
     difficulty: 2,
     tags: ['puzzle', 'grid', 'logika'],
-    status: 'soon',
   },
   {
     id: 'flappy',
@@ -175,7 +164,6 @@ export const games: GameEntry[] = [
     accent: 'teal',
     difficulty: 2,
     tags: ['arcade', 'satu tombol', 'endless'],
-    status: 'soon',
   },
   {
     id: 'runner',
@@ -185,7 +173,6 @@ export const games: GameEntry[] = [
     accent: 'lime',
     difficulty: 2,
     tags: ['arcade', 'endless', 'satu tombol'],
-    status: 'soon',
   },
   {
     id: 'tower-stack',
@@ -195,7 +182,6 @@ export const games: GameEntry[] = [
     accent: 'blue',
     difficulty: 2,
     tags: ['arcade', 'timing', 'endless'],
-    status: 'soon',
   },
   {
     id: 'word-guess',
@@ -205,7 +191,6 @@ export const games: GameEntry[] = [
     accent: 'green',
     difficulty: 2,
     tags: ['kata', 'puzzle', 'harian'],
-    status: 'soon',
   },
   {
     id: 'minesweeper',
@@ -215,10 +200,7 @@ export const games: GameEntry[] = [
     accent: 'red',
     difficulty: 2,
     tags: ['puzzle', 'logika', 'grid', 'klasik'],
-    status: 'soon',
   },
-
-  /* --------------------------- Tingkat 3: menengah ------------------------- */
   {
     id: 'tetris',
     title: 'Tetris',
@@ -227,7 +209,6 @@ export const games: GameEntry[] = [
     accent: 'cyan',
     difficulty: 3,
     tags: ['arcade', 'puzzle', 'klasik', 'grid'],
-    status: 'soon',
   },
   {
     id: 'space-shooter',
@@ -237,7 +218,6 @@ export const games: GameEntry[] = [
     accent: 'violet',
     difficulty: 3,
     tags: ['arcade', 'tembak', 'klasik'],
-    status: 'soon',
   },
   {
     id: 'asteroids',
@@ -247,7 +227,6 @@ export const games: GameEntry[] = [
     accent: 'orange',
     difficulty: 3,
     tags: ['arcade', 'fisika', 'klasik'],
-    status: 'soon',
   },
   {
     id: 'doodle-jump',
@@ -257,7 +236,6 @@ export const games: GameEntry[] = [
     accent: 'lime',
     difficulty: 3,
     tags: ['arcade', 'endless', 'platform'],
-    status: 'soon',
   },
   {
     id: 'bubble-shooter',
@@ -267,7 +245,6 @@ export const games: GameEntry[] = [
     accent: 'pink',
     difficulty: 3,
     tags: ['puzzle', 'arcade', 'tembak'],
-    status: 'soon',
   },
   {
     id: 'sokoban',
@@ -277,7 +254,6 @@ export const games: GameEntry[] = [
     accent: 'amber',
     difficulty: 3,
     tags: ['puzzle', 'logika', 'level'],
-    status: 'soon',
   },
   {
     id: 'reversi',
@@ -287,7 +263,6 @@ export const games: GameEntry[] = [
     accent: 'teal',
     difficulty: 3,
     tags: ['papan', 'strategi', 'ai', '2 pemain'],
-    status: 'soon',
   },
   {
     id: 'blackjack',
@@ -297,7 +272,6 @@ export const games: GameEntry[] = [
     accent: 'green',
     difficulty: 3,
     tags: ['kartu', 'strategi', 'ai'],
-    status: 'soon',
   },
   {
     id: 'checkers',
@@ -307,7 +281,6 @@ export const games: GameEntry[] = [
     accent: 'blue',
     difficulty: 3,
     tags: ['papan', 'strategi', 'ai', '2 pemain'],
-    status: 'soon',
   },
   {
     id: 'nonogram',
@@ -317,7 +290,6 @@ export const games: GameEntry[] = [
     accent: 'violet',
     difficulty: 3,
     tags: ['puzzle', 'logika', 'grid'],
-    status: 'soon',
   },
   {
     id: 'sudoku',
@@ -327,10 +299,7 @@ export const games: GameEntry[] = [
     accent: 'cyan',
     difficulty: 3,
     tags: ['puzzle', 'logika', 'angka', 'grid'],
-    status: 'soon',
   },
-
-  /* ----------------------- Tingkat 4: menengah-sulit ---------------------- */
   {
     id: 'maze-muncher',
     title: 'Maze Muncher',
@@ -339,7 +308,6 @@ export const games: GameEntry[] = [
     accent: 'amber',
     difficulty: 4,
     tags: ['arcade', 'labirin', 'klasik', 'ai'],
-    status: 'soon',
   },
   {
     id: 'solitaire',
@@ -349,7 +317,6 @@ export const games: GameEntry[] = [
     accent: 'green',
     difficulty: 4,
     tags: ['kartu', 'puzzle', 'klasik'],
-    status: 'soon',
   },
   {
     id: 'freecell',
@@ -359,7 +326,6 @@ export const games: GameEntry[] = [
     accent: 'red',
     difficulty: 4,
     tags: ['kartu', 'puzzle', 'logika'],
-    status: 'soon',
   },
   {
     id: 'mahjong',
@@ -369,7 +335,6 @@ export const games: GameEntry[] = [
     accent: 'teal',
     difficulty: 4,
     tags: ['puzzle', 'ubin', 'pasangan'],
-    status: 'soon',
   },
   {
     id: 'platformer',
@@ -379,7 +344,6 @@ export const games: GameEntry[] = [
     accent: 'pink',
     difficulty: 4,
     tags: ['platform', 'fisika', 'level'],
-    status: 'soon',
   },
   {
     id: 'tower-defense',
@@ -389,10 +353,7 @@ export const games: GameEntry[] = [
     accent: 'orange',
     difficulty: 4,
     tags: ['strategi', 'pathfinding', 'gelombang'],
-    status: 'soon',
   },
-
-  /* ----------------------------- Tingkat 5: sulit -------------------------- */
   {
     id: 'bomberman',
     title: 'Bomb Blaster',
@@ -401,7 +362,6 @@ export const games: GameEntry[] = [
     accent: 'red',
     difficulty: 5,
     tags: ['arcade', 'labirin', 'ai'],
-    status: 'soon',
   },
   {
     id: 'billiards',
@@ -411,7 +371,6 @@ export const games: GameEntry[] = [
     accent: 'blue',
     difficulty: 5,
     tags: ['fisika', 'olahraga', 'presisi'],
-    status: 'soon',
   },
   {
     id: 'chess',
@@ -421,26 +380,5 @@ export const games: GameEntry[] = [
     accent: 'violet',
     difficulty: 5,
     tags: ['papan', 'strategi', 'ai', '2 pemain'],
-    status: 'soon',
-  },];
-
-interface DifficultyInfo {
-  label: string;
-  note: string;
-}
-
-/** Label tingkat kesulitan, dipakai hub untuk mengelompokkan kartu. */
-export const DIFFICULTY: Record<Difficulty, DifficultyInfo> = {
-  1: { label: 'Sangat mudah', note: 'Logikanya ringan, cocok jadi langkah pertama' },
-  2: { label: 'Mudah', note: 'Perlu game loop dan tabrakan sederhana' },
-  3: { label: 'Menengah', note: 'State lebih banyak, atau butuh AI/generator' },
-  4: { label: 'Menengah-sulit', note: 'Aturan berlapis, drag & drop, atau AI berperilaku' },
-  5: { label: 'Sulit', note: 'Fisika akurat atau engine pencarian langkah' },
-};
-
-export const DIFFICULTY_LEVELS: Difficulty[] = [1, 2, 3, 4, 5];
-
-export const readyGames = (): GameEntry[] => games.filter((game) => game.status === 'ready');
-
-export const findGame = (id: string): GameEntry | undefined =>
-  games.find((game) => game.id === id);
+  },
+];

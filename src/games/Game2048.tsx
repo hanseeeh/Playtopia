@@ -1,44 +1,43 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { Dpad, HelpBar, Key } from '@/components/ui';
+import { useDirection, type Direction } from '@/hooks/useDirection';
 import { useGame } from '@/hooks/useGame';
-import { useKeyboard, ARROW_KEYS, KEY_TO_DIRECTION, type Direction } from '@/hooks/useKeyboard';
-import { useSwipe } from '@/hooks/useSwipe';
-import { Dpad } from '@/components/game/Dpad';
-import { HelpBar, Key } from '@/components/game/HelpBar';
-import { hasMoves, move, newBoard, spawn, WIN_TILE, type Board } from './logic/n2048';
+import { WIN_TILE, hasMoves, move, newBoard, spawn } from './logic/n2048';
 
-/** Warna khas 2048. Sengaja dipertahankan karena sudah jadi identitas gamenya. */
-const TILE_STYLE: Record<number, { background: string; color: string }> = {
-  2: { background: '#eee4da', color: '#141922' },
-  4: { background: '#ede0c8', color: '#141922' },
-  8: { background: '#f2b179', color: '#141922' },
-  16: { background: '#f59563', color: '#141922' },
-  32: { background: '#f67c5f', color: '#141922' },
-  64: { background: '#f65e3b', color: '#ffffff' },
-  128: { background: '#edcf72', color: '#141922' },
-  256: { background: '#edcc61', color: '#141922' },
-  512: { background: '#edc850', color: '#141922' },
-  1024: { background: '#edc53f', color: '#141922' },
-  2048: { background: '#edc22e', color: '#141922' },
+const TILE_COLORS: Record<number, string> = {
+  2: '#eee4da',
+  4: '#ede0c8',
+  8: '#f2b179',
+  16: '#f59563',
+  32: '#f67c5f',
+  64: '#f65e3b',
+  128: '#edcf72',
+  256: '#edcc61',
+  512: '#edc850',
+  1024: '#edc53f',
+  2048: '#edc22e',
 };
 
-const MAX_STYLE = { background: '#3c3a32', color: '#f9f6f2' };
+const tileStyle = (value: number) => ({
+  background: TILE_COLORS[value] ?? '#3c3a32',
+  color: value === 64 || value > 2048 ? '#f9f6f2' : '#141922',
+});
 
 export default function Game2048() {
-  const { storage, setHud, showOverlay, hideOverlay, sfx } = useGame();
-
-  const [board, setBoard] = useState<Board>(newBoard);
+  const { storage, setHud, showOverlay, hideOverlay, restart, sfx } = useGame();
+  const [board, setBoard] = useState(newBoard);
   const [score, setScore] = useState(0);
   const [over, setOver] = useState(false);
   const reachedWin = useRef(false);
   const gridRef = useRef<HTMLDivElement>(null);
+  const highest = Math.max(...board);
 
   useEffect(() => {
     setHud('Skor', score);
-    const best = storage.get<number | null>('best', null);
-    setHud('Rekor', best ?? '—');
-  }, [score, setHud, storage]);
+    setHud('Rekor', storage.best() ?? '—');
+  }, [score, over, setHud, storage]);
 
   const slide = (direction: Direction) => {
     if (over) return;
@@ -46,14 +45,12 @@ export default function Game2048() {
     const result = move(board, direction);
     if (!result.moved) return;
 
-    if (result.gained > 0) sfx.place();
-    else sfx.move();
-
     const next = spawn(result.board);
     const nextScore = score + result.gained;
-
     setBoard(next);
     setScore(nextScore);
+    if (result.gained > 0) sfx.place();
+    else sfx.move();
 
     if (!reachedWin.current && next.includes(WIN_TILE)) {
       reachedWin.current = true;
@@ -64,35 +61,22 @@ export default function Game2048() {
         tone: 'win',
         actions: [{ label: 'Lanjutkan', primary: true, onClick: hideOverlay }],
       });
-      return;
-    }
-
-    if (!hasMoves(next)) {
+    } else if (!hasMoves(next)) {
       setOver(true);
       sfx.lose();
-
       const { best, isNewRecord } = storage.submitScore(nextScore);
-      setHud('Rekor', best ?? nextScore);
-
       showOverlay({
         title: 'Tidak ada langkah lagi',
         message: isNewRecord
           ? `Rekor baru: ${nextScore} poin!`
           : `Skor ${nextScore}. Rekormu ${best}. Petak tertinggi: ${Math.max(...next)}.`,
         tone: 'lose',
-        actions: [],
+        actions: [{ label: 'Main lagi', primary: true, onClick: restart }],
       });
     }
   };
 
-  useKeyboard((code) => {
-    const direction = KEY_TO_DIRECTION[code];
-    if (direction) slide(direction);
-  }, { preventDefaultFor: ARROW_KEYS });
-
-  useSwipe(gridRef, slide);
-
-  const highest = Math.max(0, ...board);
+  useDirection(gridRef, slide);
 
   return (
     <>
@@ -107,7 +91,7 @@ export default function Game2048() {
             {value > 0 && (
               <div
                 className="grid h-full w-full animate-pop place-items-center rounded-lg font-mono text-[clamp(0.9rem,5vw,1.75rem)] font-bold tabular-nums"
-                style={TILE_STYLE[value] ?? MAX_STYLE}
+                style={tileStyle(value)}
               >
                 {value}
               </div>

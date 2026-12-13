@@ -1,23 +1,7 @@
 @import 'tailwindcss';
 
-/*
- * Tailwind v4 tidak lagi memakai tailwind.config.js untuk tema — tokennya
- * didefinisikan langsung di CSS lewat @theme.
- *
- * Yang dipakai di sini @theme INLINE, bukan @theme biasa. Bedanya penting:
- * dengan `inline`, utility seperti `bg-surface` menghasilkan
- * `background-color: var(--surface)` alih-alih menyalin nilai warnanya.
- * Karena yang dirujuk tetap sebuah variabel, warna bisa berganti saat
- * runtime hanya dengan mengubah [data-theme] di elemen <html>.
- */
-
-@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
-
-/* ---- Tema terang (bawaan) ---- */
 :root {
   --accent: #2f6bff;
-  --accent-hover: #2159e0;
-  --accent-soft: #eaf0ff;
   --accent-text: #ffffff;
 
   --bg: #f5f6f8;
@@ -31,7 +15,6 @@
   --text-dim: #5d6673;
   --text-faint: #939baa;
 
-  /* Warna khas game: hanya untuk thumbnail dan isi panggung permainan. */
   --game-cyan: #19b6d9;
   --game-pink: #e85a94;
   --game-amber: #e8a33d;
@@ -44,11 +27,8 @@
   --game-teal: #22a699;
 }
 
-/* ---- Tema gelap: abu netral, bukan biru-ungu ---- */
 [data-theme='dark'] {
   --accent: #5b8cff;
-  --accent-hover: #74a0ff;
-  --accent-soft: #1d2638;
   --accent-text: #0d1016;
 
   --bg: #11141a;
@@ -76,8 +56,6 @@
   --color-faint: var(--text-faint);
 
   --color-accent: var(--accent);
-  --color-accent-hover: var(--accent-hover);
-  --color-accent-soft: var(--accent-soft);
   --color-accent-text: var(--accent-text);
 
   --color-game-cyan: var(--game-cyan);
@@ -92,14 +70,12 @@
   --color-game-teal: var(--game-teal);
 
   --radius-card: 16px;
-  --radius-panel: 20px;
 
   --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
   --font-mono: ui-monospace, 'SF Mono', 'Cascadia Mono', Menlo, Consolas, monospace;
 
   --animate-pop: pop 180ms cubic-bezier(0.22, 0.61, 0.36, 1);
   --animate-fade: fade 180ms ease-out;
-  --animate-bump: bump 220ms cubic-bezier(0.22, 0.61, 0.36, 1);
 }
 
 @layer base {
@@ -116,14 +92,6 @@
     color: var(--text);
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
-  }
-
-  /*
-   * Atribut `hidden` kalah dari aturan display apa pun (grid, flex, ...).
-   * Tanpa baris ini, elemen yang disembunyikan lewat `hidden` tetap tampak.
-   */
-  [hidden] {
-    display: none !important;
   }
 
   :focus-visible {
@@ -150,18 +118,6 @@
   }
   to {
     opacity: 1;
-  }
-}
-
-@keyframes bump {
-  0% {
-    transform: scale(1);
-  }
-  35% {
-    transform: scale(1.12);
-  }
-  100% {
-    transform: scale(1);
   }
 }
 

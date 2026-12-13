@@ -1,77 +1,109 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { Dpad, HelpBar, Key } from '@/components/ui';
+import { useDirection, type Direction } from '@/hooks/useDirection';
 import { useGame } from '@/hooks/useGame';
-import { useGameLoop } from '@/hooks/useGameLoop';
-import { useCanvas } from '@/hooks/useCanvas';
-import { useKeyboard, ARROW_KEYS, KEY_TO_DIRECTION } from '@/hooks/useKeyboard';
-import { useSwipe } from '@/hooks/useSwipe';
-import { Dpad } from '@/components/game/Dpad';
-import { HelpBar, Key } from '@/components/game/HelpBar';
-import { StepTimer } from '@/lib/loop';
-import { readCssVar } from '@/lib/utils';
-import {
-  COLS,
-  ROWS,
-  VECTOR,
-  createState,
-  scoreOf,
-  step,
-  turn,
-  type Direction,
-} from './logic/snake';
+import { useLoop } from '@/hooks/useLoop';
+import { COLS, ROWS, VECTOR, createState, scoreOf, step, turn, type SnakeState } from './logic/snake';
 
 const CELL = 22;
+const WIDTH = COLS * CELL;
+const HEIGHT = ROWS * CELL;
 const START_MS = 150;
 const MIN_MS = 70;
 
+const cssVar = (name: string) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+
+function draw(ctx: CanvasRenderingContext2D, state: SnakeState, pulse: number) {
+  const background = cssVar('--surface-2');
+  const green = cssVar('--game-green');
+  const red = cssVar('--game-red');
+
+  ctx.fillStyle = background;
+  ctx.fillRect(0, 0, WIDTH, HEIGHT);
+
+  ctx.strokeStyle = cssVar('--line-strong');
+  ctx.globalAlpha = 0.6;
+  ctx.beginPath();
+  for (let i = 1; i < COLS; i++) {
+    ctx.moveTo(i * CELL + 0.5, 0);
+    ctx.lineTo(i * CELL + 0.5, HEIGHT);
+    ctx.moveTo(0, i * CELL + 0.5);
+    ctx.lineTo(WIDTH, i * CELL + 0.5);
+  }
+  ctx.stroke();
+  ctx.globalAlpha = 1;
+
+  const size = CELL * 0.62 * (1 + Math.sin(pulse) * 0.08);
+  ctx.fillStyle = red;
+  ctx.shadowColor = red;
+  ctx.shadowBlur = 14;
+  ctx.beginPath();
+  ctx.roundRect(state.food.x * CELL + (CELL - size) / 2, state.food.y * CELL + (CELL - size) / 2, size, size, size / 2);
+  ctx.fill();
+  ctx.shadowBlur = 0;
+
+  ctx.fillStyle = green;
+  state.snake.forEach((part, index) => {
+    ctx.globalAlpha = index === 0 ? 1 : Math.max(0.42, 1 - index / (state.snake.length + 6));
+    ctx.beginPath();
+    ctx.roundRect(part.x * CELL + 2, part.y * CELL + 2, CELL - 4, CELL - 4, index === 0 ? 7 : 5);
+    ctx.fill();
+  });
+  ctx.globalAlpha = 1;
+
+  const head = state.snake[0];
+  const look = VECTOR[state.dir];
+  const x = head.x * CELL + CELL / 2;
+  const y = head.y * CELL + CELL / 2;
+  const offset = CELL * 0.17;
+  const eyes =
+    look.x !== 0
+      ? [
+          [x + look.x * offset, y - offset],
+          [x + look.x * offset, y + offset],
+        ]
+      : [
+          [x - offset, y + look.y * offset],
+          [x + offset, y + look.y * offset],
+        ];
+
+  ctx.fillStyle = background;
+  for (const [ex, ey] of eyes) {
+    ctx.beginPath();
+    ctx.arc(ex, ey, 2.1, 0, Math.PI * 2);
+    ctx.fill();
+  }
+}
+
 export default function Snake() {
   const { storage, setHud, showOverlay, hideOverlay, restart, sfx } = useGame();
-  const { canvasRef, ctxRef } = useCanvas(COLS * CELL, ROWS * CELL);
-
-  /*
-   * Posisi ular disimpan di ref, bukan di state React. Kalau pakai state,
-   * tiap langkah memicu render ulang puluhan kali per detik tanpa guna,
-   * karena yang berubah hanya isi canvas. Yang masuk state hanya skor.
-   */
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const wrapRef = useRef<HTMLDivElement>(null);
   const game = useRef(createState());
-  const timer = useRef(new StepTimer(START_MS));
-  const startedRef = useRef(false);
-
+  const started = useRef(false);
+  const elapsed = useRef(0);
+  const pulse = useRef(0);
   const [score, setScore] = useState(0);
 
   useEffect(() => {
     setHud('Skor', score);
-    setHud('Rekor', storage.get<number | null>('best', null) ?? '—');
+    setHud('Rekor', storage.best() ?? '—');
   }, [score, setHud, storage]);
 
-  /* ------------------------------ Kontrol ------------------------------- */
+  useEffect(() => {
+    const canvas = canvasRef.current!;
+    const ratio = Math.min(devicePixelRatio, 2);
+    canvas.width = WIDTH * ratio;
+    canvas.height = HEIGHT * ratio;
+    canvas.getContext('2d')!.setTransform(ratio, 0, 0, ratio, 0, 0);
+  }, []);
 
   const begin = useCallback(() => {
-    if (startedRef.current) return;
-    startedRef.current = true;
+    started.current = true;
     hideOverlay();
   }, [hideOverlay]);
-
-  const handleDirection = useCallback(
-    (direction: Direction) => {
-      begin();
-      turn(game.current, direction);
-    },
-    [begin],
-  );
-
-  useKeyboard(
-    (code) => {
-      const direction = KEY_TO_DIRECTION[code];
-      if (direction) handleDirection(direction);
-      else if (code === 'Space') begin();
-    },
-    { preventDefaultFor: ARROW_KEYS },
-  );
-
-  const wrapRef = useRef<HTMLDivElement>(null);
-  useSwipe(wrapRef, handleDirection);
 
   useEffect(() => {
     showOverlay({
@@ -82,142 +114,53 @@ export default function Snake() {
     });
   }, [showOverlay, begin]);
 
-  /* ------------------------------- Langkah ------------------------------ */
+  const onDirection = (direction: Direction) => {
+    if (!game.current.alive) return;
+    begin();
+    turn(game.current, direction);
+  };
 
-  const finish = useCallback(
-    (menang: boolean) => {
-      startedRef.current = false;
-      const final = scoreOf(game.current);
-      const { best, isNewRecord } = storage.submitScore(final);
+  useDirection(wrapRef, onDirection);
 
-      if (menang) sfx.win();
-      else sfx.lose();
+  const finish = (full: boolean) => {
+    const final = scoreOf(game.current);
+    const { best, isNewRecord } = storage.submitScore(final);
+    if (full) sfx.win();
+    else sfx.lose();
 
-      showOverlay({
-        title: menang ? 'Papan penuh!' : 'Tamat',
-        message: menang
-          ? 'Ularmu memenuhi seluruh papan. Ini permainan sempurna.'
-          : isNewRecord
-            ? `Rekor baru: ${final} apel!`
-            : `Skor ${final}. Rekormu ${best}.`,
-        tone: menang ? 'win' : 'lose',
-        actions: [{ label: 'Main lagi', primary: true, onClick: restart }],
-      });
-    },
-    [restart, sfx, showOverlay, storage],
-  );
-
-  const advance = useCallback(() => {
-    const result = step(game.current);
-
-    if (result === 'grew') {
-      const next = scoreOf(game.current);
-      setScore(next);
-      sfx.pick();
-      timer.current.setIntervalMs(Math.max(MIN_MS, START_MS - next * 3.5));
-      return;
-    }
-
-    if (result === 'dead') finish(false);
-    else if (result === 'full') finish(true);
-  }, [finish, sfx]);
-
-  /* ----------------------------- Penggambaran --------------------------- */
-
-  const render = useCallback(() => {
-    const ctx = ctxRef.current;
-    if (!ctx) return;
-
-    const state = game.current;
-    const width = COLS * CELL;
-    const height = ROWS * CELL;
-
-    ctx.fillStyle = readCssVar('--surface-2', '#f3f4f7');
-    ctx.fillRect(0, 0, width, height);
-
-    // Kisi tipis sebagai latar
-    ctx.strokeStyle = readCssVar('--line-strong', '#d2d6df');
-    ctx.globalAlpha = 0.6;
-    ctx.lineWidth = 1;
-    ctx.beginPath();
-    for (let x = 1; x < COLS; x++) {
-      ctx.moveTo(x * CELL + 0.5, 0);
-      ctx.lineTo(x * CELL + 0.5, height);
-    }
-    for (let y = 1; y < ROWS; y++) {
-      ctx.moveTo(0, y * CELL + 0.5);
-      ctx.lineTo(width, y * CELL + 0.5);
-    }
-    ctx.stroke();
-    ctx.globalAlpha = 1;
-
-    // Makanan, berdenyut halus
-    state.pulse += 0.08;
-    const food = readCssVar('--game-red', '#e05656');
-    const size = CELL * 0.62 * (1 + Math.sin(state.pulse) * 0.08);
-    ctx.fillStyle = food;
-    ctx.shadowColor = food;
-    ctx.shadowBlur = 14;
-    ctx.beginPath();
-    ctx.roundRect(
-      state.food.x * CELL + (CELL - size) / 2,
-      state.food.y * CELL + (CELL - size) / 2,
-      size,
-      size,
-      size / 2,
-    );
-    ctx.fill();
-    ctx.shadowBlur = 0;
-
-    // Ular: kepala paling pekat, badan meredup ke arah ekor
-    const green = readCssVar('--game-green', '#37b26c');
-    const pad = 2;
-    state.snake.forEach((part, index) => {
-      ctx.globalAlpha = index === 0 ? 1 : Math.max(0.42, 1 - index / (state.snake.length + 6));
-      ctx.fillStyle = green;
-      ctx.beginPath();
-      ctx.roundRect(
-        part.x * CELL + pad,
-        part.y * CELL + pad,
-        CELL - pad * 2,
-        CELL - pad * 2,
-        index === 0 ? 7 : 5,
-      );
-      ctx.fill();
+    showOverlay({
+      title: full ? 'Papan penuh!' : 'Tamat',
+      message: full
+        ? 'Ularmu memenuhi seluruh papan. Ini permainan sempurna.'
+        : isNewRecord
+          ? `Rekor baru: ${final} apel!`
+          : `Skor ${final}. Rekormu ${best}.`,
+      tone: full ? 'win' : 'lose',
+      actions: [{ label: 'Main lagi', primary: true, onClick: restart }],
     });
-    ctx.globalAlpha = 1;
+  };
 
-    // Mata, mengikuti arah gerak
-    const head = state.snake[0];
-    const look = VECTOR[state.lastDir];
-    ctx.fillStyle = readCssVar('--surface-2', '#f3f4f7');
-    const cx = head.x * CELL + CELL / 2;
-    const cy = head.y * CELL + CELL / 2;
-    const offset = CELL * 0.17;
-    const eyes: Array<[number, number]> =
-      look.x !== 0
-        ? [
-            [cx + look.x * offset, cy - offset],
-            [cx + look.x * offset, cy + offset],
-          ]
-        : [
-            [cx - offset, cy + look.y * offset],
-            [cx + offset, cy + look.y * offset],
-          ];
+  useLoop((dt) => {
+    const state = game.current;
+    pulse.current += dt * 5;
 
-    for (const [ex, ey] of eyes) {
-      ctx.beginPath();
-      ctx.arc(ex, ey, 2.1, 0, Math.PI * 2);
-      ctx.fill();
+    if (started.current && state.alive) {
+      elapsed.current += dt * 1000;
+      const interval = Math.max(MIN_MS, START_MS - scoreOf(state) * 3.5);
+
+      if (elapsed.current >= interval) {
+        elapsed.current -= interval;
+        const result = step(state);
+        if (result === 'grew') {
+          setScore(scoreOf(state));
+          sfx.pick();
+        }
+        if (result === 'dead' || result === 'full') finish(result === 'full');
+      }
     }
-  }, [ctxRef]);
 
-  useGameLoop({
-    update: (dt) => {
-      if (!startedRef.current || !game.current.alive) return;
-      if (timer.current.ready(dt)) advance();
-    },
-    render,
+    const ctx = canvasRef.current?.getContext('2d');
+    if (ctx) draw(ctx, state, pulse.current);
   });
 
   return (
@@ -226,12 +169,12 @@ export default function Snake() {
         <canvas
           ref={canvasRef}
           className="h-auto max-w-full rounded-xl border border-line bg-surface-2"
-          style={{ width: COLS * CELL, maxWidth: '100%' }}
+          style={{ width: WIDTH }}
           aria-label={`Papan Snake, skor ${score}`}
         />
       </div>
 
-      <Dpad onPress={handleDirection} />
+      <Dpad onPress={onDirection} />
 
       <HelpBar>
         <span>
